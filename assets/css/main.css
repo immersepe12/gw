@@ -1964,3 +1964,37 @@ address { font-style: normal; }
 .quick-answer--light { background: var(--surface-card); border-color: var(--cream-200); border-left-color: var(--gold-600); }
 .quick-answer--light p { color: var(--ink-900); }
 .quick-answer--light .quick-answer-label { color: var(--gold-800); }
+
+/* ---------- First-publish round 1 (2026-12): placeholders, service status, team ---------- */
+/* Visible "awaiting clinic confirmation" marker. Must be gone before production. */
+.await { display: inline-block; padding: 0 .4em; border: 1px dashed var(--gold-700); border-radius: var(--radius-sm);
+  background: #fff7e0; color: #5a3d00; font-size: .92em; font-weight: 600; }
+.contact-callout { margin: var(--space-4) 0; padding: var(--space-5) var(--space-6); border-left: 3px solid var(--gold-500);
+  background: var(--cream-100); border-radius: var(--radius-md); }
+.contact-callout p + p { margin-top: var(--space-3); }
+.care-line { margin-top: var(--space-4); font-weight: 600; color: var(--gold-300); }
+.care-explain { margin-top: var(--space-3); max-width: 46ch; }
+.svc-group-title { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-10) 0 var(--space-5); }
+.svc-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.svc-card { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; padding: var(--space-6);
+  background: #fff; border: 1px solid var(--cream-200); border-radius: var(--radius-lg); }
+.svc-card h3 { font-size: 1.25rem; margin: 0; }
+.svc-card h3 a { color: inherit; text-decoration: none; }
+.svc-card h3 a:hover, .svc-card h3 a:focus-visible { text-decoration: underline; }
+.svc-first { font-size: .95rem; color: var(--ink-600); }
+.svc-card .btn { margin-top: auto; align-self: flex-start; }
+.svc-card--planned { background: var(--cream-50); }
+.status-tag { display: inline-block; align-self: flex-start; padding: .15em .6em; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 700;
+  letter-spacing: .02em; }
+.status-tag--open { background: #dcefe3; color: #12402a; }
+.status-tag--planned { background: #ece7dc; color: #4a4030; }
+.team-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.team-card { padding: var(--space-6); background: #fff; border: 1px solid var(--cream-200); border-radius: var(--radius-lg); }
+.team-photo { display: grid; place-items: center; width: 7rem; height: 7rem; margin-bottom: var(--space-4); border-radius: 50%;
+  background: var(--cream-100); border: 1px dashed var(--gold-700); color: var(--ink-600); font-size: .75rem; text-align: center; }
+.team-card h3 { margin: 0; font-size: 1.2rem; }
+.team-role { margin: var(--space-1) 0 var(--space-3); font-weight: 600; color: var(--green-700); }
+.team-links { margin-top: var(--space-3); font-size: .95rem; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }

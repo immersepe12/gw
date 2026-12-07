@@ -37,6 +37,23 @@ CORE_TITLES = {
     "/contact/": ("Contact & Directions", "Call, visit 1801 H Street, or book a physician assessment."),
 }
 
+# One scheduling number site-wide (first-publish handoff, 2026-12-07). (369) 222-0979 is the
+# practice's primary schema number; front desk still has to confirm it is THE scheduling line.
+# Callback hours are not confirmed yet: CALLBACK_HOURS renders as a visible "awaiting" marker
+# (class="await") and QA lists every page that still carries one. Fill both before production.
+CALLBACK_HOURS = ""  # e.g. "Mon–Fri, 9 a.m.–5 p.m."
+AWAIT = '<span class="await" data-await="{key}">[{label}: awaiting clinic confirmation]</span>'
+HOURS_HTML = CALLBACK_HOURS or AWAIT.format(key="callback-hours", label="Callback hours")
+EMAIL_NOTE = ("For scheduling and general questions, please call our office. Please do not email symptoms, "
+              "medical records, or insurance documents to our general inbox. Call us for instructions on how "
+              "to share that information securely.")
+# Approved secure intake/referral link. Empty = hidden everywhere until the clinic verifies one.
+SECURE_INTAKE_URL = ""
+# Booking status per service (homepage + service pages). "available" shows a scheduling action;
+# "planned" is labelled and has no booking prompt. Provisional until the clinic manager signs off
+# (checklist item 2): only HBOT physician assessments are treated as bookable for the preview.
+SERVICE_STATUS = {"hbot": "available"}
+
 PHONE2_HREF = "tel:+12098090022"
 PHONE2 = "(209) 809-0022"
 PRACTICE = "Generations Wellness Medical Practice"
@@ -82,8 +99,7 @@ SITE_NODES = [
         "slogan": "Holistic Health, For Every Stage of Life",
         "description": "Physician-led outpatient medical practice in downtown Modesto, CA, offering hyperbaric oxygen therapy, wound care, IV therapy, counseling, physical and occupational therapy, pediatric speech and developmental therapy, and pain management.",
         "telephone": "+13692220979",
-        "contactPoint": [{"@type": "ContactPoint", "telephone": "+13692220979", "contactType": "appointments"},
-                         {"@type": "ContactPoint", "telephone": "+12098090022", "contactType": "appointments"}],
+        "contactPoint": [{"@type": "ContactPoint", "telephone": "+13692220979", "contactType": "appointments"}],
         "email": "marketing@generationswellness.net",
         "address": {"@type": "PostalAddress", "streetAddress": "1801 H Street, Suite C-1", "addressLocality": "Modesto",
                     "addressRegion": "CA", "postalCode": "95354", "addressCountry": "US"},
@@ -128,10 +144,13 @@ CTA = {
                 "Every course starts with an honest conversation and a physician assessment. No pressure, no obligation.",
                 ("Book a Physician Assessment", "/contact/"), ("What to Expect", "/what-to-expect/")),
     "es": ("Su siguiente paso", "Empiece con una <em class=\"text-gold-gradient\">evaluación médica</em>",
-           "Llame a cualquiera de nuestros dos números para hacer una pregunta o pedir una cita. Antes de cualquier tratamiento, un médico revisa su caso.",
+           "Llame a nuestra oficina para hacer una pregunta o pedir una cita. Antes de cualquier tratamiento, un médico revisa su caso.",
            ("Llamar al (369) 222-0979", PHONE_HREF), ("Contacto y cómo llegar", "/contact/")),
+    "planned": ("Opening Soon", "Ask About <em class=\"text-gold-gradient\">Availability</em>",
+                "This service is planned and not yet taking appointments. Call the office to ask when it opens.",
+                ("Call the Office", PHONE_HREF), ("Services Accepting Appointments", "/#services")),
     "service": ("Your Next Step", "Book an <em class=\"text-gold-gradient\">Appointment</em>",
-                "Call either number to ask a question or book a visit. Our team will tell you what to bring and what happens first.",
+                "Call our office to ask a question or book a visit. Our team will tell you what to bring and what happens first.",
                 ("Book an Appointment", "/contact/"), ("All Services", "/services/")),
 }
 
@@ -226,7 +245,7 @@ def nav(current):
         cta = '<a class="btn btn--primary" href="/contact/">Book an Appointment</a>'
     body = "\n".join(items)
     return (f'<nav id="site-nav" class="site-nav" aria-label="Main">\n        <ul>\n{body}\n        </ul>\n'
-            f'        <div class="nav-cta">\n          {cta}\n          <p class="nav-phones"><a href="{PHONE_HREF}">{PHONE}</a> · <a href="{PHONE2_HREF}">{PHONE2}</a></p>\n        </div>\n      </nav>')
+            f'        <div class="nav-cta">\n          {cta}\n          <p class="nav-phones">Scheduling: <a href="{PHONE_HREF}">{PHONE}</a></p>\n        </div>\n      </nav>')
 
 
 def site_header(url):
@@ -234,7 +253,7 @@ def site_header(url):
   <div class="utility-bar">
     <div class="container container--wide utility-inner">
       <p class="utility-place">{PIN_SVG}<span>Outpatient medical practice · 1801 H Street, Suite C-1, Modesto</span></p>
-      <p class="utility-phones">{CALL_SVG}<a href="{PHONE_HREF}">{PHONE}</a><span aria-hidden="true">·</span><a href="{PHONE2_HREF}">{PHONE2}</a><span class="utility-sep" aria-hidden="true"></span><span>Visits by appointment</span></p>
+      <p class="utility-phones">{CALL_SVG}<a href="{PHONE_HREF}">Scheduling {PHONE}</a><span class="utility-sep" aria-hidden="true"></span><span>{HOURS_HTML}</span></p>
     </div>
   </div>
   <!-- /utility -->
@@ -249,7 +268,7 @@ def site_header(url):
       </a>
       {nav(url)}
       <a class="btn btn--primary btn--sm header-cta" href="{PHONE_HREF if url == "/contact/" else "/contact/"}">{"Call " + PHONE if url == "/contact/" else "Book an Appointment"}</a>
-      <a class="btn btn--primary btn--sm header-call" href="{PHONE_HREF}">{CALL_SVG}Call</a>
+      <a class="btn btn--primary btn--sm header-call" href="{PHONE_HREF}" aria-label="Call our office, {PHONE}">{CALL_SVG}Call</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="visually-hidden">Menu</span>
         <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -291,12 +310,13 @@ def footer():
           <div class="footer-col">
             <span class="kicker">Contact</span>
             <ul>
-              <li><a href="{PHONE_HREF}">{PHONE}</a></li>
-              <li><a href="{PHONE2_HREF}">{PHONE2}</a></li>
-              <li><a href="mailto:marketing@generationswellness.net">marketing@generationswellness.net</a></li>
+              <li>Scheduling: <a href="{PHONE_HREF}">{PHONE}</a></li>
+              <li>Callback hours: {HOURS_HTML}</li>
+              <li><a href="mailto:marketing@generationswellness.net">marketing@generationswellness.net</a> <span class="small">(general questions only)</span></li>
               <li><a href="https://www.instagram.com/generations_wellness_/" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/people/Generations-Wellness/61594639832610/" rel="noopener">Facebook</a></li>
-              <li><a href="/contact/">Book a physician consultation</a></li>
+              <li><a href="/about/#care-team">Meet our care team</a></li>
             </ul>
+            <p class="small mt-4">{EMAIL_NOTE}</p>
             <p class="small mt-4">Physicians: we welcome referrals and will coordinate care with your office. <a href="/for-physicians/">Refer a patient</a>.</p>
           </div>
         </div>
@@ -576,7 +596,7 @@ def cta_band(meta):
           <a class="btn btn--primary" href="{p_href}">{p_label}</a>
           <a class="btn btn--secondary-on-dark" href="{s_href}">{s_label}</a>
         </div>
-        <p class="cta-phone">{"¿Prefiere llamar?" if meta.get("lang") == "es" else "Prefer to talk?"} <a href="{PHONE_HREF}">{PHONE}</a> · <a href="{PHONE2_HREF}">{PHONE2}</a></p>
+        <p class="cta-phone">{"¿Prefiere llamar?" if meta.get("lang") == "es" else "Prefer to talk?"} <a href="{PHONE_HREF}">{PHONE}</a></p>
       </div>
     </section>'''
 
@@ -1016,6 +1036,9 @@ def main():
         core_docs[u] = sync_faq_schema((ROOT / rel).read_text(), u)
     check_inbound = {p["url"]: p.get("type") in ("service", "hub", "location") and not only for p in pages}
     e2, w2, inbound = qa_rendered({**docs, **core_docs}, check_inbound)
+    awaiting = sorted({k for d in {**docs, **core_docs}.values() for k in re.findall(r'data-await="([^"]+)"', d)})
+    if awaiting:
+        print("AWAITING CLINIC CONFIRMATION (rendered as visible markers):", ", ".join(awaiting))
     e2 = [e for e in e2 if not only or any(e.startswith(p["url"] + ":") for p in qa_pages)]
     errors += e2
     warnings += w2
