@@ -14,6 +14,7 @@ hand-authored core pages so every page shares one navigation.
     --only=<path>     report QA for matching content files only (repeatable)
 """
 import html
+esc_h = html.escape
 import json
 import re
 import sys
@@ -43,7 +44,10 @@ CORE_TITLES = {
 # (class="await") and QA lists every page that still carries one. Fill both before production.
 CALLBACK_HOURS = ""  # e.g. "Mon–Fri, 9 a.m.–5 p.m."
 AWAIT = '<span class="await" data-await="{key}">[{label}: awaiting clinic confirmation]</span>'
-HOURS_HTML = CALLBACK_HOURS or AWAIT.format(key="callback-hours", label="Callback hours")
+# Unconfirmed details are HIDDEN (round-2 feedback, 2026-12-09), not shown as markers.
+HOURS_HTML = esc_h(CALLBACK_HOURS) if CALLBACK_HOURS else ""
+HOURS_UTIL = f'<span class="utility-sep" aria-hidden="true"></span><span>{HOURS_HTML}</span>' if HOURS_HTML else ""
+HOURS_LI = f"<li>Callback hours: {HOURS_HTML}</li>" if HOURS_HTML else ""
 EMAIL_NOTE = ("For scheduling and general questions, please call our office. Please do not email symptoms, "
               "medical records, or insurance documents to our general inbox. Call us for instructions on how "
               "to share that information securely.")
@@ -69,7 +73,19 @@ SERVICES = [
     ("wound-care", "/wound-care/", "Wound Care", "MedicalTherapy"),
     ("iv-therapy", "/iv-therapy/", "IV Therapy", "MedicalTherapy"),
     ("hbot", "/hyperbaric-oxygen-therapy/", "Hyperbaric Oxygen Therapy", "MedicalTherapy"),
+    ("weight-management", "/weight-management/", "Weight Management", "MedicalTherapy"),
+    ("vision-screening", "/vision-screening/", "Vision Screening", "DiagnosticProcedure"),
+    ("hearing-screening", "/hearing-screening/", "Hearing Screening", "DiagnosticProcedure"),
+    ("cardiac-screening", "/cardiac-screening/", "Cardiac Screening", "DiagnosticProcedure"),
 ]
+
+
+def status_of(key):
+    """'available' only when the clinic has confirmed the service is bookable; everything else is 'planned'."""
+    return SERVICE_STATUS.get(key, "planned")
+
+
+STATUS_LABEL = {"available": "Accepting appointments", "planned": "Planned · opening soon"}
 
 NAV = [("/services/", "Services"), ("/new-patients/", "New Patients"),
        ("/self-pay-pricing/", "Pricing"), ("/learn/", "Learn"), ("/about/", "About"), ("/contact/", "Contact")]
@@ -146,12 +162,12 @@ CTA = {
     "es": ("Su siguiente paso", "Empiece con una <em class=\"text-gold-gradient\">evaluación médica</em>",
            "Llame a nuestra oficina para hacer una pregunta o pedir una cita. Antes de cualquier tratamiento, un médico revisa su caso.",
            ("Llamar al (369) 222-0979", PHONE_HREF), ("Contacto y cómo llegar", "/contact/")),
-    "planned": ("Opening Soon", "Ask About <em class=\"text-gold-gradient\">Availability</em>",
-                "This service is planned and not yet taking appointments. Call the office to ask when it opens.",
-                ("Call the Office", PHONE_HREF), ("Services Accepting Appointments", "/#services")),
-    "service": ("Your Next Step", "Book an <em class=\"text-gold-gradient\">Appointment</em>",
-                "Call our office to ask a question or book a visit. Our team will tell you what to bring and what happens first.",
-                ("Book an Appointment", "/contact/"), ("All Services", "/services/")),
+    "planned": ("Opening Soon", "Get Notified When It <em class=\"text-gold-gradient\">Opens</em>",
+                "This service is planned and not yet taking appointments. Call the office and ask to be added to the opening list. We will call you back when appointments become available.",
+                ("Call to Join the Opening List", PHONE_HREF), ("Services Accepting Appointments", "/services/#available-now")),
+    "service": ("Your Next Step", "Call to <em class=\"text-gold-gradient\">Schedule</em>",
+                "Call our office to ask a question or schedule a visit. Our team will tell you what to bring and what happens first.",
+                ("Call to Schedule", PHONE_HREF), ("All Services", "/services/")),
 }
 
 RINGS = ('<svg class="rings rings--live" viewBox="0 0 720 720" fill="none" aria-hidden="true">\n'
@@ -212,6 +228,10 @@ SERVICE_BLURBS = {
     "/pediatric-speech-therapy/": "Speech, language and feeding for kids",
     "/pediatric-therapy/": "Motor and developmental therapy for kids",
     "/pain-management/": "Physician-led, non-opioid-first pain care",
+    "/weight-management/": "Physician-supervised weight care",
+    "/vision-screening/": "Quick checks of how well you see",
+    "/hearing-screening/": "Quick checks of how well you hear",
+    "/cardiac-screening/": "Heart checks such as an ECG",
 }
 CHEVRON = ('<svg class="chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>')
@@ -227,7 +247,9 @@ def nav(current):
         if u == "/services/":
             links = "\n".join(
                 f'              <li><a href="{su}"{cur if su == current else ""}><span class="mega-name">{n}</span>'
-                f'<span class="mega-desc">{SERVICE_BLURBS[su]}</span></a></li>' for _, su, n, _ in SERVICES)
+                f'<span class="mega-desc">{SERVICE_BLURBS[su]}</span>'
+                f'<span class="status-tag status-tag--{status_of(k)}">{STATUS_LABEL[status_of(k)]}</span></a></li>'
+                for k, su, n, _ in sorted(SERVICES, key=lambda x: status_of(x[0]) != "available"))
             items.append(
                 f'          <li class="has-menu"><a href="/services/" class="menu-trigger"{cur if in_services else ""}>Services{CHEVRON}</a>\n'
                 f'            <div class="mega"><div class="mega-inner">\n'
@@ -242,7 +264,7 @@ def nav(current):
     if current == "/contact/":
         cta = f'<a class="btn btn--primary" href="{PHONE_HREF}">Call {PHONE}</a>'
     else:
-        cta = '<a class="btn btn--primary" href="/contact/">Book an Appointment</a>'
+        cta = f'<a class="btn btn--primary" href="{PHONE_HREF}">Call to Schedule</a>'
     body = "\n".join(items)
     return (f'<nav id="site-nav" class="site-nav" aria-label="Main">\n        <ul>\n{body}\n        </ul>\n'
             f'        <div class="nav-cta">\n          {cta}\n          <p class="nav-phones">Scheduling: <a href="{PHONE_HREF}">{PHONE}</a></p>\n        </div>\n      </nav>')
@@ -253,21 +275,21 @@ def site_header(url):
   <div class="utility-bar">
     <div class="container container--wide utility-inner">
       <p class="utility-place">{PIN_SVG}<span>Outpatient medical practice · 1801 H Street, Suite C-1, Modesto</span></p>
-      <p class="utility-phones">{CALL_SVG}<a href="{PHONE_HREF}">Scheduling {PHONE}</a><span class="utility-sep" aria-hidden="true"></span><span>{HOURS_HTML}</span></p>
+      <p class="utility-phones">{CALL_SVG}<a href="{PHONE_HREF}">Scheduling {PHONE}</a>{HOURS_UTIL}</p>
     </div>
   </div>
   <!-- /utility -->
   <header class="site-header">
     <div class="container container--wide header-inner">
       <a class="brand" href="/" aria-label="{PRACTICE} — home">
-        <img class="brand-mark" src="/assets/img/logo-coin-96.png" alt="" width="96" height="96">
+        <img class="brand-mark" src="/assets/img/logo-badge-96.png" srcset="/assets/img/logo-badge-96.png 1x, /assets/img/logo-badge-192.png 2x" alt="" width="96" height="96">
         <span class="brand-text">
           <span class="brand-name">Generations Wellness</span>
           <span class="brand-sub">Medical Practice</span>
         </span>
       </a>
       {nav(url)}
-      <a class="btn btn--primary btn--sm header-cta" href="{PHONE_HREF if url == "/contact/" else "/contact/"}">{"Call " + PHONE if url == "/contact/" else "Book an Appointment"}</a>
+      <a class="btn btn--primary btn--sm header-cta" href="{PHONE_HREF}">Call to Schedule</a>
       <a class="btn btn--primary btn--sm header-call" href="{PHONE_HREF}" aria-label="Call our office, {PHONE}">{CALL_SVG}Call</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="visually-hidden">Menu</span>
@@ -311,7 +333,7 @@ def footer():
             <span class="kicker">Contact</span>
             <ul>
               <li>Scheduling: <a href="{PHONE_HREF}">{PHONE}</a></li>
-              <li>Callback hours: {HOURS_HTML}</li>
+              {HOURS_LI}
               <li><a href="mailto:marketing@generationswellness.net">marketing@generationswellness.net</a> <span class="small">(general questions only)</span></li>
               <li><a href="https://www.instagram.com/generations_wellness_/" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/people/Generations-Wellness/61594639832610/" rel="noopener">Facebook</a></li>
               <li><a href="/about/#care-team">Meet our care team</a></li>
@@ -583,7 +605,19 @@ def hub_children(meta, pages):
     </section>'''
 
 
+def status_notice(meta):
+    hub = service_hub(meta["url"])
+    if not hub or status_of(hub[1]) == "available":
+        return ""
+    return (f'        <p class="status-notice" role="note"><strong>{hub[2]} is a planned service and is not yet '
+            f'accepting appointments.</strong> Call <a href="{PHONE_HREF}">{PHONE}</a> to join the opening list. '
+            f'<a href="/services/#available-now">See services accepting appointments now</a>.</p>\n')
+
+
 def cta_band(meta):
+    hub = service_hub(meta["url"])
+    if hub and status_of(hub[1]) != "available" and meta.get("cta") in (None, "default", "service"):
+        meta = {**meta, "cta": "planned"}
     kicker, heading, lead, (p_label, p_href), (s_label, s_href) = CTA[meta.get("cta", "default")]
     return f'''
     <section class="cta-band" data-breathe>
@@ -800,7 +834,7 @@ def render(meta, pages, by_url):
         <p class="kicker kicker--on-dark">{meta["kicker"]}</p>
         <h1>{meta["h1"]}</h1>
         <p class="lead">{meta["lead"]}</p>
-{quick_answer_html(meta)}        <p class="page-meta">{byline}</p>
+{status_notice(meta)}{quick_answer_html(meta)}        <p class="page-meta">{byline}</p>
       </div>
     </header>
     <div class="hero-end-sentinel" aria-hidden="true"></div>
