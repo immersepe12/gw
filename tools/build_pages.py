@@ -110,7 +110,7 @@ SITE_NODES = [
         "alternateName": ["Generations Wellness", "Generations Wellness Modesto"],
         "disambiguatingDescription": "Physician-led outpatient medical practice in Modesto, California; not affiliated with similarly named businesses in other states.",
         "url": f"{BASE}/",
-        "logo": f"{BASE}/assets/img/icon-512.png",
+        "logo": f"{BASE}/assets/img/icon-gw-512.png",
         "image": f"{BASE}/assets/img/og-image.jpg",
         "slogan": "Holistic Health, For Every Stage of Life",
         "description": "Physician-led outpatient medical practice in downtown Modesto, CA, offering hyperbaric oxygen therapy, wound care, IV therapy, counseling, physical and occupational therapy, pediatric speech and developmental therapy, and pain management.",
@@ -642,7 +642,7 @@ OG_IMAGES = {
              "Patient resting inside a hyperbaric oxygen chamber at Generations Wellness in Modesto, CA"),
     "iv": ("/assets/img/og-iv-therapy.jpg", 705, 369,
            "Patient relaxing in the IV therapy lounge at Generations Wellness Medical Practice in Modesto"),
-    "practice": ("/assets/img/og-practice.jpg", 1200, 630,
+    "practice": ("/assets/img/og-practice-gw.jpg", 1200, 630,
                  "Generations Wellness Medical Practice logo, Modesto, CA"),
 }
 
