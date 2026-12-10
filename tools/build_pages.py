@@ -605,6 +605,45 @@ def hub_children(meta, pages):
     </section>'''
 
 
+# "Your first visit" summary on every service hub (Genevieve round 3). Only confirmed facts; the rest says
+# "confirmed when you call" until the clinic approves details.
+FIRST_VISIT = {
+    "hbot": ("Physician assessment with <a href=\"/about/#dr-bahia\">Dr. Rajwinder Bahia, MD</a>",
+             "We confirm the assessment length when you call. Treatment sessions typically run about 90 to 120 minutes."),
+    "physical-therapy": ("Evaluation with <a href=\"/about/#garret-morris\">Garret Morris, DPT</a>",
+                         "Longer than follow-up visits. We confirm the time when you book."),
+}
+FV_BRING = "Photo ID, insurance card if you have one, a list of your medicines, and any referral, imaging or records."
+
+
+def first_visit_html(meta):
+    hub = service_hub(meta["url"])
+    if not hub or meta["url"] != hub[0] or meta.get("lang") == "es":
+        return ""
+    key, name = hub[1], hub[2]
+    provider, length = FIRST_VISIT.get(key, ("Our clinician for this service, confirmed when it opens",
+                                             "Confirmed when the service opens."))
+    if status_of(key) == "available":
+        nxt = f'Call <a href="{PHONE_HREF}" data-track="call">{PHONE}</a> to schedule. We review the plan and costs with you before treatment.'
+    else:
+        nxt = (f'{name} is planned. Call <a href="{PHONE_HREF}" data-track="call">{PHONE}</a> to join the opening list '
+               f'and we will contact you when appointments open.')
+    rows = [("Who you'll see", provider), ("What to bring", FV_BRING), ("How long", length),
+            ("Cost", "Call for current pricing. We review costs with you before any treatment."), ("Next step", nxt)]
+    dl = "\n".join(f"            <div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows)
+    return f'''
+    <section class="section first-visit-glance" id="first-visit-glance" aria-labelledby="fv-h">
+      <div class="container">
+        <p class="kicker">Your First Visit</p>
+        <h2 id="fv-h">{name}: your first visit at a glance</h2>
+        <dl class="fv-grid">
+{dl}
+        </dl>
+      </div>
+    </section>
+'''
+
+
 def status_notice(meta):
     hub = service_hub(meta["url"])
     if not hub or status_of(hub[1]) == "available":
@@ -838,7 +877,7 @@ def render(meta, pages, by_url):
       </div>
     </header>
     <div class="hero-end-sentinel" aria-hidden="true"></div>
-
+{first_visit_html(meta)}
 {meta["_body"]}
 {hub_children(meta, pages)}{related(meta, by_url, kids)}{cta_band(meta)}
   </main>

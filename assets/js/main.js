@@ -187,3 +187,11 @@
     });
   }
 })();
+
+/* Conversion hook (round 3): records call clicks with only the event name and page path, never form data
+   or patient details. No-op until an approved, privacy-reviewed analytics tool defines window.gwTrack. */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+  if (!a || typeof window.gwTrack !== 'function') return;
+  try { window.gwTrack('call_click', { page: location.pathname }); } catch (err) {}
+});

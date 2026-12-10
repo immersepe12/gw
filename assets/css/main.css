@@ -2027,3 +2027,10 @@ h3 .status-tag { vertical-align: middle; margin-left: .4em; font-family: var(--f
 .visit-grid { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .pillars-grid { list-style: none; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 47.99em) { .pillars-grid { grid-template-columns: 1fr; } }
+
+/* --------------------------------------------------------------- first visit at a glance (round 3) */
+.first-visit-glance { padding-block: var(--space-8); }
+.fv-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin-top: var(--space-5); }
+.fv-grid > div { padding: var(--space-4) var(--space-5); border: 1px solid rgba(3, 68, 57, .15); border-top: 3px solid var(--gold-500); border-radius: var(--radius-md, 10px); background: #fff; }
+.fv-grid dt { font-weight: 700; color: var(--green-800, #034439); margin-bottom: var(--space-2); }
+.fv-grid dd { margin: 0; }
