@@ -282,7 +282,7 @@ def site_header(url):
   <header class="site-header">
     <div class="container container--wide header-inner">
       <a class="brand" href="/" aria-label="{PRACTICE} — home">
-        <img class="brand-mark" src="/assets/img/logo-badge-96.png" srcset="/assets/img/logo-badge-96.png 1x, /assets/img/logo-badge-192.png 2x" alt="" width="96" height="96">
+        <img class="brand-mark" src="/assets/img/logo-gw-96.png" srcset="/assets/img/logo-gw-96.png 1x, /assets/img/logo-gw-192.png 2x" alt="" width="96" height="96">
         <span class="brand-text">
           <span class="brand-name">Generations Wellness</span>
           <span class="brand-sub">Medical Practice</span>
@@ -806,9 +806,9 @@ def render(meta, pages, by_url):
   <meta name="twitter:image" content="{BASE}{img}">
   <meta name="twitter:image:alt" content="{esc(img_alt)}">
 
-  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="icon" href="/assets/img/favicon-64.png" sizes="64x64" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="icon" href="/assets/img/favicon-gw-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/img/favicon-gw-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon-gw.png">
   <link rel="manifest" href="/site.webmanifest">
 
   {css_block(css_version())}
