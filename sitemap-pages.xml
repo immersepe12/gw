@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.generationswellness.net/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/about/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/benefits/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/cardiac-screening/</loc>
@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://www.generationswellness.net/contact/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/cost/</loc>
@@ -102,7 +102,7 @@
   </url>
   <url>
     <loc>https://www.generationswellness.net/faq/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/for-physicians/</loc>
@@ -146,7 +146,7 @@
   </url>
   <url>
     <loc>https://www.generationswellness.net/hyperbaric-oxygen-therapy/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/insurance/</loc>
@@ -187,6 +187,10 @@
   <url>
     <loc>https://www.generationswellness.net/new-patients/</loc>
     <lastmod>2026-10-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.generationswellness.net/nine-pillars/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/occupational-therapy/</loc>
@@ -415,6 +419,10 @@
   <url>
     <loc>https://www.generationswellness.net/weight-management/</loc>
     <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.generationswellness.net/wellness-education/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/what-to-expect/</loc>

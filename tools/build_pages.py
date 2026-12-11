@@ -80,6 +80,10 @@ SERVICES = [
 ]
 
 
+import pillars as PL
+SERVICE_NAMES = {k: n for k, _, n, _ in SERVICES}
+
+
 def status_of(key):
     """'available' only when the clinic has confirmed the service is bookable; everything else is 'planned'."""
     return SERVICE_STATUS.get(key, "planned")
@@ -92,7 +96,7 @@ NAV = [("/services/", "Services"), ("/new-patients/", "New Patients"),
 
 FOOTER_COLS = [
     ("Services", [(u, n) for _, u, n, _ in SERVICES]),
-    ("Patients", [("/services/", "All Services"), ("/new-patients/", "New Patients"), ("/cost/", "HBOT Cost"),
+    ("Patients", [("/services/", "All Services"), ("/nine-pillars/", "Our 9 Pillars"), ("/wellness-education/", "Wellness Education"), ("/new-patients/", "New Patients"), ("/cost/", "HBOT Cost"),
                   ("/insurance/", "Insurance"), ("/learn/", "Learn"), ("/faq/", "FAQ"),
                   ("/service-area/", "Service Area"), ("/for-physicians/", "For Physicians")]),
 ]
@@ -644,6 +648,13 @@ def first_visit_html(meta):
 '''
 
 
+def pillar_service_html(meta):
+    hub = service_hub(meta["url"])
+    if not hub or meta["url"] != hub[0] or meta.get("lang") == "es":
+        return ""
+    return PL.service_section(hub[1], hub[2], SERVICE_NAMES, status_of)
+
+
 def status_notice(meta):
     hub = service_hub(meta["url"])
     if not hub or status_of(hub[1]) == "available":
@@ -879,6 +890,7 @@ def render(meta, pages, by_url):
     <div class="hero-end-sentinel" aria-hidden="true"></div>
 {first_visit_html(meta)}
 {meta["_body"]}
+{pillar_service_html(meta)}
 {hub_children(meta, pages)}{related(meta, by_url, kids)}{cta_band(meta)}
   </main>
 
@@ -1071,6 +1083,18 @@ def refresh_core():
                     r'<link rel="stylesheet" href="/assets/css/main.css">)',
                     lambda m: css_block(css_version()), s2, count=1, flags=re.S)
         s2 = re.sub(r'src="/assets/js/main\.js[^"]*"', f'src="/assets/js/main.js?v={js_version()}"', s2)
+        if rel == "index.html":
+            sec = PL.home_section()
+            if "<!-- pillars -->" in s2:
+                s2 = re.sub(r"<!-- pillars -->.*?<!-- /pillars -->", lambda m: sec, s2, count=1, flags=re.S)
+            else:
+                s2 = s2.replace("    <!-- ============================== 02 · care team -->", "    " + sec + "\n\n    <!-- ============================== 02 · care team -->", 1)
+        if rel == "hyperbaric-oxygen-therapy/index.html":
+            sec = "<!-- pillar-service -->" + PL.service_section("hbot", SERVICE_NAMES["hbot"], SERVICE_NAMES, status_of) + "    <!-- /pillar-service -->"
+            if "<!-- pillar-service -->" in s2:
+                s2 = re.sub(r"<!-- pillar-service -->.*?<!-- /pillar-service -->", lambda m: sec, s2, count=1, flags=re.S)
+            else:
+                s2 = s2.replace("    <!-- at a glance -->", "    " + sec + "\n\n    <!-- at a glance -->", 1)
         s2 = sync_site_graph(s2)
         if rel != "404.html":
             s2 = sync_faq_schema(s2, url)
@@ -1082,6 +1106,11 @@ def main():
     global CSS_VERSION
     check_only = "--check" in sys.argv
     pages = load_pages()
+    for p in pages:
+        if "{{PILLARS_PAGE}}" in p["_body"]:
+            p["_body"] = p["_body"].replace("{{PILLARS_PAGE}}", PL.pillars_page(SERVICE_NAMES, status_of))
+        if "{{EDU_CENTER}}" in p["_body"]:
+            p["_body"] = p["_body"].replace("{{EDU_CENTER}}", PL.edu_center(pages, SERVICE_NAMES, esc, strip_tags))
     by_url = {p["url"]: p for p in pages}
     if len(by_url) != len(pages):
         raise SystemExit("duplicate url in content/")

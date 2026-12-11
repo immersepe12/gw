@@ -188,10 +188,38 @@
   }
 })();
 
-/* Conversion hook (round 3): records call clicks with only the event name and page path, never form data
-   or patient details. No-op until an approved, privacy-reviewed analytics tool defines window.gwTrack. */
+/* Conversion hook: records call clicks and [data-track] clicks with only the event name, pillar id and page
+   path, never form data or patient details. No-op until an approved, privacy-reviewed analytics tool defines
+   window.gwTrack. */
 document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a[href^="tel:"]');
-  if (!a || typeof window.gwTrack !== 'function') return;
-  try { window.gwTrack('call_click', { page: location.pathname }); } catch (err) {}
+  if (typeof window.gwTrack !== 'function' || !e.target.closest) return;
+  var t = e.target.closest('[data-track]');
+  var tel = e.target.closest('a[href^="tel:"]');
+  try {
+    if (tel) window.gwTrack('call_click', { page: location.pathname });
+    else if (t) window.gwTrack(t.getAttribute('data-track'), { pillar: t.getAttribute('data-pillar') || '', page: location.pathname });
+  } catch (err) {}
 });
+
+/* "What are your wellness goals?" finder on /nine-pillars/. Choices stay in the browser. */
+(function () {
+  var box = document.querySelector('[data-goal-finder]');
+  if (!box) return;
+  var blocks = document.querySelectorAll('.pillar-block[data-pillar]');
+  var status = document.querySelector('[data-goal-status]');
+  var reset = document.querySelector('[data-goal-reset]');
+  function update() {
+    var picked = Array.prototype.map.call(box.querySelectorAll('input:checked'), function (i) { return i.value; });
+    blocks.forEach(function (b) { b.hidden = picked.length > 0 && picked.indexOf(b.getAttribute('data-pillar')) < 0; });
+    if (status) status.textContent = picked.length
+      ? 'Showing ' + picked.length + ' of 9 pillars that match your goals.'
+      : 'Showing all nine pillars.';
+    if (reset) reset.hidden = picked.length === 0;
+  }
+  box.addEventListener('change', update);
+  if (reset) reset.addEventListener('click', function () {
+    box.querySelectorAll('input:checked').forEach(function (i) { i.checked = false; });
+    update();
+    box.querySelector('input').focus();
+  });
+})();
