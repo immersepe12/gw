@@ -56,7 +56,7 @@ SECURE_INTAKE_URL = ""
 # Booking status per service (homepage + service pages). "available" shows a scheduling action;
 # "planned" is labelled and has no booking prompt. Provisional until the clinic manager signs off
 # (checklist item 2): only HBOT physician assessments are treated as bookable for the preview.
-SERVICE_STATUS = {"hbot": "available"}
+SERVICE_STATUS = {"hbot": "available", "physical-therapy": "available"}
 
 PHONE2_HREF = "tel:+12098090022"
 PHONE2 = "(209) 809-0022"
