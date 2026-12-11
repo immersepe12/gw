@@ -614,7 +614,7 @@ def hub_children(meta, pages):
 FIRST_VISIT = {
     "hbot": ("Physician assessment with <a href=\"/about/#dr-bahia\">Dr. Rajwinder Bahia, MD</a>",
              "We confirm the assessment length when you call. Treatment sessions typically run about 90 to 120 minutes."),
-    "physical-therapy": ("Evaluation with <a href=\"/about/#garret-morris\">Garret Morris, DPT</a>",
+    "physical-therapy": ("Evaluation with <a href=\"/about/#garrett-morris\">Garrett Morris, PT, DPT</a>",
                          "Longer than follow-up visits. We confirm the time when you book."),
 }
 FV_BRING = "Photo ID, insurance card if you have one, a list of your medicines, and any referral, imaging or records."
