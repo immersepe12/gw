@@ -122,6 +122,16 @@
       ],
       "destination": "https://www.generationswellness.net/:path*",
       "permanent": true
+    },
+    {
+      "source": "/for-physicians",
+      "destination": "/refer-a-patient/",
+      "permanent": true
+    },
+    {
+      "source": "/for-physicians/",
+      "destination": "/refer-a-patient/",
+      "permanent": true
     }
   ]
 }

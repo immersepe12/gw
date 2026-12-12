@@ -81,6 +81,7 @@ SERVICES = [
 
 
 import pillars as PL
+import forms as FORMS
 SERVICE_NAMES = {k: n for k, _, n, _ in SERVICES}
 
 
@@ -89,16 +90,17 @@ def status_of(key):
     return SERVICE_STATUS.get(key, "planned")
 
 
-STATUS_LABEL = {"available": "Accepting appointments", "planned": "Planned · opening soon"}
+STATUS_LABEL = {"available": "Now Accepting Appointments", "planned": "Planned Service"}
 
 NAV = [("/services/", "Services"), ("/new-patients/", "New Patients"),
-       ("/self-pay-pricing/", "Pricing"), ("/learn/", "Learn"), ("/about/", "About"), ("/contact/", "Contact")]
+       ("/self-pay-pricing/", "Pricing"), ("/learn/", "Learn"), ("/about/", "About"),
+       ("/refer-a-patient/", "Refer a Patient"), ("/contact/", "Contact")]
 
 FOOTER_COLS = [
     ("Services", [(u, n) for _, u, n, _ in SERVICES]),
     ("Patients", [("/services/", "All Services"), ("/nine-pillars/", "Our 9 Pillars"), ("/wellness-education/", "Wellness Education"), ("/new-patients/", "New Patients"), ("/cost/", "HBOT Cost"),
-                  ("/insurance/", "Insurance"), ("/learn/", "Learn"), ("/faq/", "FAQ"),
-                  ("/service-area/", "Service Area"), ("/for-physicians/", "For Physicians")]),
+                  ("/insurance-and-payment/", "Insurance & Payment"), ("/learn/", "Learn"), ("/faq/", "FAQ"),
+                  ("/service-area/", "Service Area"), ("/refer-a-patient/", "Refer a Patient")]),
 ]
 
 # Google Maps pin for 1801 H St C-1 (The Shops at Lincoln School), per coordinator 2026-10-24.
@@ -108,7 +110,7 @@ AREA_SERVED = ([{"@type": "City", "name": c, "containedInPlace": {"@type": "Stat
 
 SITE_NODES = [
     {
-        "@type": "MedicalClinic",
+        "@type": ["MedicalClinic", "LocalBusiness"],
         "@id": f"{BASE}/#clinic",
         "name": PRACTICE,
         "alternateName": ["Generations Wellness", "Generations Wellness Modesto"],
@@ -117,7 +119,7 @@ SITE_NODES = [
         "logo": f"{BASE}/assets/img/icon-gw-512.png",
         "image": f"{BASE}/assets/img/og-image.jpg",
         "slogan": "Holistic Health, For Every Stage of Life",
-        "description": "Physician-led outpatient medical practice in downtown Modesto, CA, offering hyperbaric oxygen therapy, wound care, IV therapy, counseling, physical and occupational therapy, pediatric speech and developmental therapy, and pain management.",
+        "description": "Physician-led outpatient medical practice in downtown Modesto, CA. Hyperbaric oxygen therapy and adult physical therapy are accepting appointments; other services are planned and will open in stages.",
         "telephone": "+13692220979",
         "contactPoint": [{"@type": "ContactPoint", "telephone": "+13692220979", "contactType": "appointments"}],
         "email": "marketing@generationswellness.net",
@@ -168,7 +170,7 @@ CTA = {
            ("Llamar al (369) 222-0979", PHONE_HREF), ("Contacto y cómo llegar", "/contact/")),
     "planned": ("Opening Soon", "Get Notified When It <em class=\"text-gold-gradient\">Opens</em>",
                 "This service is planned and not yet taking appointments. Call the office and ask to be added to the opening list. We will call you back when appointments become available.",
-                ("Call to Join the Opening List", PHONE_HREF), ("Services Accepting Appointments", "/services/#available-now")),
+                ("Receive Opening Updates", "/request/#opening-updates"), ("Services Accepting Appointments", "/services/#available-now")),
     "service": ("Your Next Step", "Call to <em class=\"text-gold-gradient\">Schedule</em>",
                 "Call our office to ask a question or schedule a visit. Our team will tell you what to bring and what happens first.",
                 ("Call to Schedule", PHONE_HREF), ("All Services", "/services/")),
@@ -343,7 +345,7 @@ def footer():
               <li><a href="/about/#care-team">Meet our care team</a></li>
             </ul>
             <p class="small mt-4">{EMAIL_NOTE}</p>
-            <p class="small mt-4">Physicians: we welcome referrals and will coordinate care with your office. <a href="/for-physicians/">Refer a patient</a>.</p>
+            <p class="small mt-4">Physicians: we welcome referrals and will coordinate care with your office. <a href="/refer-a-patient/">Refer a patient</a>.</p>
           </div>
         </div>
         <p class="footer-disclaimer"><strong>Medical Disclaimer:</strong> The information on this website is provided for general educational purposes only and is not medical advice, diagnosis, or treatment. Services at Generations Wellness Medical Practice are provided after an appropriate assessment by a licensed clinician, who determines whether a treatment is right for you. Our care complements, and never replaces, the treatment prescribed by your other doctors. Hyperbaric chambers are FDA-cleared for specific conditions only. Individual results vary, and no outcome is promised. If you have a medical emergency, call 911. If you are in crisis or thinking about suicide, call or text 988. <a href="/medical-disclaimer/">Full medical disclaimer</a> · <a href="/privacy-policy/">Privacy policy</a> · <a href="/editorial-policy/">Editorial policy</a></p>
@@ -355,6 +357,10 @@ def footer():
         <span><a href="{BASE}/">www.generationswellness.net</a></span>
       </div>
     </div>
+    <nav class="mobile-actions" aria-label="Quick actions">
+      <a class="mobile-actions__call" href="{PHONE_HREF}" data-track="call">{CALL_SVG}Call</a>
+      <a class="mobile-actions__req" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>
+    </nav>
   </footer>'''
 
 
@@ -384,7 +390,7 @@ def service_hub(url):
     return None
 
 
-FAQ_EXEMPT = {"/privacy-policy/", "/medical-disclaimer/", "/editorial-policy/", "/404/"}
+FAQ_EXEMPT = {"/request/", "/privacy-policy/", "/medical-disclaimer/", "/editorial-policy/", "/404/"}
 FAQ_MIN = 5
 
 
@@ -660,7 +666,7 @@ def status_notice(meta):
     if not hub or status_of(hub[1]) == "available":
         return ""
     return (f'        <p class="status-notice" role="note"><strong>{hub[2]} is a planned service and is not yet '
-            f'accepting appointments.</strong> Call <a href="{PHONE_HREF}">{PHONE}</a> to join the opening list. '
+            f'accepting appointments.</strong> <a href="/request/#opening-updates">Receive opening updates</a> or call <a href="{PHONE_HREF}">{PHONE}</a>. '
             f'<a href="/services/#available-now">See services accepting appointments now</a>.</p>\n')
 
 
@@ -686,7 +692,7 @@ def cta_band(meta):
 
 
 HBOT_SECTIONS = {"hyperbaric-oxygen-therapy", "conditions", "compare", "learn", "hbot-research", "cost", "insurance",
-                 "safety", "what-to-expect", "how-hbot-works", "benefits", "for-physicians", "our-standards", "es"}
+                 "safety", "what-to-expect", "how-hbot-works", "benefits", "for-physicians", "refer-a-patient", "our-standards", "es"}
 OG_IMAGES = {
     "hbot": ("/assets/img/og-image.jpg", 1200, 630,
              "Patient resting inside a hyperbaric oxygen chamber at Generations Wellness in Modesto, CA"),
@@ -1084,6 +1090,8 @@ def refresh_core():
                     lambda m: css_block(css_version()), s2, count=1, flags=re.S)
         s2 = re.sub(r'src="/assets/js/main\.js[^"]*"', f'src="/assets/js/main.js?v={js_version()}"', s2)
         if rel == "index.html":
+            fsec = "<!-- finder -->" + PL.finder_html(SERVICE_NAMES, status_of, kicker="Find the Right Service") + "<!-- /finder -->"
+            s2 = re.sub(r"<!-- finder -->.*?<!-- /finder -->", lambda m: fsec, s2, count=1, flags=re.S)
             sec = PL.home_section()
             if "<!-- pillars -->" in s2:
                 s2 = re.sub(r"<!-- pillars -->.*?<!-- /pillars -->", lambda m: sec, s2, count=1, flags=re.S)
@@ -1109,6 +1117,8 @@ def main():
     for p in pages:
         if "{{PILLARS_PAGE}}" in p["_body"]:
             p["_body"] = p["_body"].replace("{{PILLARS_PAGE}}", PL.pillars_page(SERVICE_NAMES, status_of))
+        if "{{REQUEST_FORMS}}" in p["_body"]:
+            p["_body"] = p["_body"].replace("{{REQUEST_FORMS}}", FORMS.request_forms([(k, n) for k, _, n, _ in SERVICES], status_of))
         if "{{EDU_CENTER}}" in p["_body"]:
             p["_body"] = p["_body"].replace("{{EDU_CENTER}}", PL.edu_center(pages, SERVICE_NAMES, esc, strip_tags))
     by_url = {p["url"]: p for p in pages}

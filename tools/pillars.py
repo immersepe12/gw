@@ -72,8 +72,8 @@ PILLARS = [
      [("Self-pay packages", "Pricing coming soon"), ("Insurance participation", "Planned"),
       ("Membership options", "Membership Program in Development")],
      [("Transparent self-pay pricing", "/self-pay-pricing/", "Guide"), ("Cost estimates", "/cost/", "Guide"),
-      ("Insurance questions", "/insurance/", "Guide")],
-     ["/self-pay-pricing/", "/cost/", "/insurance/", "/physical-therapy/cost/"]),
+      ("Insurance questions", "/insurance-and-payment/", "Guide")],
+     ["/self-pay-pricing/", "/cost/", "/insurance-and-payment/", "/physical-therapy/cost/"]),
     ("nutritional", "Nutritional Wellness", "Sustainable eating habits and individualized weight-management goals",
      "Build sustainable eating habits and reach a healthy weight",
      ["weight-management"],
@@ -95,7 +95,7 @@ def _service_items(p, names, status_of, track=True):
     for k in services:
         st = status_of(k)
         cls = "available" if st == "available" else "planned"
-        label = "Accepting appointments" if st == "available" else "Planned"
+        label = "Now Accepting Appointments" if st == "available" else "Planned Service"
         out.append(f'<li><a href="{SERVICE_URL[k]}" data-track="pillar_service" data-pillar="{slug}">{names[k]}</a> '
                    f'{_tag(cls, label)}</li>')
     for label, url, tag in links:
@@ -104,6 +104,67 @@ def _service_items(p, names, status_of, track=True):
     for label, tag in other:
         out.append(f'<li>{label} {_tag("info" if tag == "Our approach" else "planned", tag)}</li>')
     return "\n".join("              " + x for x in out)
+
+
+AVAILABLE_CTA = {"physical-therapy": ("Adult Physical Therapy", "Request an Evaluation"),
+                 "hbot": ("Hyperbaric Oxygen Therapy", "Request a Physician Assessment")}
+FINDER_NOTE = ("This tool is for education only. It does not diagnose a condition or recommend a treatment. "
+               "A licensed clinician decides whether a treatment is appropriate for you. Your choices stay on this page; nothing is saved or sent.")
+
+
+def finder_html(names, status_of, kicker="Start With You"):
+    """'What Are Your Wellness Goals?' chips plus one result card per pillar (available vs planned split)."""
+    goals = "\n".join(f'''          <label class="goal-chip"><input type="checkbox" name="goal" value="{s}" data-track="goal_select" data-pillar="{s}"><span>{gs}</span></label>'''
+                      for s, n, g, gs, *_r in PILLARS)
+    cards = []
+    for p in PILLARS:
+        slug, name, goal, _, services, other, links, _ = p
+        avail = [k for k in services if status_of(k) == "available"]
+        planned = [k for k in services if status_of(k) != "available"]
+        av_li = []
+        for k in avail:
+            label, cta = AVAILABLE_CTA.get(k, (names[k], "Request an Appointment"))
+            av_li.append(f'<li><a href="{SERVICE_URL[k]}">{label}</a> — <a href="/request/#callback" data-track="finder_request" data-pillar="{slug}">{cta}</a></li>')
+        if not av_li:
+            av_li.append("<li>None of the services for this goal are accepting appointments yet.</li>")
+        pl_li = [f'<li><a href="{SERVICE_URL[k]}">{names[k]}</a></li>' for k in planned]
+        pl_li += [f"<li>{lbl}</li>" for lbl, tag in other if tag != "Our approach"]
+        res = "".join(f'<li><a href="{u}">{l}</a></li>' for l, u, _t in links)
+        res_block = f'\n          <p class="gr-label">Helpful resources</p>\n          <ul>{res}</ul>' if res else ""
+        pl_block = (f'\n          <p class="gr-label">Explore our planned services.</p>\n          <ul>{"".join(pl_li)}</ul>' if pl_li else "")
+        cards.append(f'''        <article class="goal-result" data-pillar="{slug}" aria-label="{name}">
+          <p class="kicker">Your Wellness Goals</p>
+          <h3>{goal}</h3>
+          <p class="small">{name}</p>
+          <p class="gr-label">Explore our available services.</p>
+          <ul>{"".join(av_li)}</ul>{res_block}{pl_block}
+          <div class="gr-actions">
+            <a class="btn btn--primary btn--sm" href="/request/#callback" data-track="finder_callback" data-pillar="{slug}">Request a Callback</a>
+            <a class="btn btn--secondary btn--sm" href="/request/#opening-updates" data-track="finder_opening" data-pillar="{slug}">Receive Opening Updates</a>
+          </div>
+        </article>''')
+    return f'''
+    <section class="section" id="goals" aria-labelledby="goals-h" data-finder>
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">{kicker}</p>
+          <h2 id="goals-h">What Are Your Wellness Goals?</h2>
+          <span class="gold-rule"></span>
+        </div>
+        <p>Choose one or more goals to see the services that support them.</p>
+        <fieldset class="goal-finder" data-goal-finder>
+          <legend class="visually-hidden">Wellness goals</legend>
+{goals}
+        </fieldset>
+        <p class="goal-status small" role="status" aria-live="polite" data-goal-status>Showing services for all nine goals.</p>
+        <button type="button" class="btn btn--secondary btn--sm" data-goal-reset hidden>Clear my goals</button>
+        <div class="goal-results" data-goal-results>
+{chr(10).join(cards)}
+        </div>
+        <p class="small disclaimer finder-note">{FINDER_NOTE}</p>
+      </div>
+    </section>
+'''
 
 
 def home_section():
@@ -121,7 +182,7 @@ def home_section():
         <div class="section-head">
           <img class="pillars-logo" src="/assets/img/logo-gw-160.webp" alt="" width="72" height="72" loading="lazy">
           <p class="kicker">Nine Pillars. One Integrated Approach to Wellness.</p>
-          <h2 id="pillars-h">Whole-Person Care for Every Generation</h2>
+          <h2 id="pillars-h">Our Nine Pillars of Wellness</h2>
           <span class="gold-rule"></span>
         </div>
         <div class="prose">
@@ -135,7 +196,7 @@ def home_section():
         <p class="pillars-tagline">Your Health. Your Goals. Your Generations.</p>
         <div class="hero-actions pillars-actions">
           <a class="btn btn--primary" href="/nine-pillars/" data-track="pillar_cta">Explore Our 9 Pillars</a>
-          <a class="btn btn--secondary" href="/nine-pillars/#goals" data-track="pillar_cta">Find the Right Service</a>
+          <a class="btn btn--secondary" href="#goals" data-track="pillar_cta">Find the Right Service</a>
           <a class="btn btn--secondary" href="/contact/" data-track="pillar_cta">Contact Our Team</a>
         </div>
       </div>
@@ -144,8 +205,6 @@ def home_section():
 
 
 def pillars_page(names, status_of):
-    goals = "\n".join(f'''          <label class="goal-chip"><input type="checkbox" name="goal" value="{s}" data-track="goal_select" data-pillar="{s}"><span>{gs}</span></label>'''
-                      for s, n, g, gs, *_r in PILLARS)
     blocks = []
     for i, p in enumerate(PILLARS, 1):
         s, n, g = p[0], p[1], p[2]
@@ -164,23 +223,7 @@ def pillars_page(names, status_of):
         </ul>
       </article>''')
     return f'''
-    <section class="section" id="goals" aria-labelledby="goals-h">
-      <div class="container">
-        <div class="section-head">
-          <p class="kicker">Start With You</p>
-          <h2 id="goals-h">What Are Your Wellness Goals?</h2>
-          <span class="gold-rule"></span>
-        </div>
-        <p>Choose one or more goals and we'll show the pillars and services that fit. Your choices stay on this page; nothing is saved or sent.</p>
-        <fieldset class="goal-finder" data-goal-finder>
-          <legend class="visually-hidden">Wellness goals</legend>
-{goals}
-        </fieldset>
-        <p class="goal-status small" role="status" aria-live="polite" data-goal-status>Showing all nine pillars.</p>
-        <button type="button" class="btn btn--secondary btn--sm" data-goal-reset hidden>Show all pillars</button>
-      </div>
-    </section>
-
+{finder_html(names, status_of)}
     <section class="section section--card-bg" id="pillars" aria-label="The nine pillars">
       <div class="container pillar-list">
 {chr(10).join(blocks)}
@@ -222,6 +265,11 @@ def service_section(key, name, names, status_of):
 '''
 
 
+# Each adult PT article sits under exactly one pillar in the Education Center (Genevieve, round 5).
+PT_PILLAR = {"sports-injuries": "occupational", "balance-and-fall-prevention": "environmental",
+             "cost": "financial", "no-referral-direct-access": "intellectual"}  # all others: physical
+
+
 def edu_center(pages, names, esc, strip_tags):
     by_url = {p["url"]: p for p in pages}
     def kids(hub):
@@ -236,7 +284,12 @@ def edu_center(pages, names, esc, strip_tags):
         for k in services:
             hub = SERVICE_URL[k]
             ks = kids(hub) if k != "hbot" else sorted(learn, key=lambda p: p["url"])
-            ks = [x for x in ks if x["url"] not in guides][:6]
+            if k == "physical-therapy":
+                ks = [x for x in ks if PT_PILLAR.get(x["url"].strip("/").split("/")[-1], "physical") == s]
+                if not ks:
+                    continue
+            else:
+                ks = [x for x in ks if x["url"] not in guides and not x["url"].startswith("/physical-therapy/")][:6]
             li = "\n".join(f'              <li><a href="{x["url"]}">{esc(x.get("card_title") or strip_tags(x["h1"]))}</a></li>' for x in ks)
             more = f'              <li><a class="more" href="{hub if k != "hbot" else "/learn/"}">{names[k]}: all guides</a></li>'
             groups.append(f'''          <div class="edu-group">
@@ -246,6 +299,8 @@ def edu_center(pages, names, esc, strip_tags):
 {more}
             </ul>
           </div>''')
+        guides = guides + [f"/physical-therapy/{a}/" for a, ps in PT_PILLAR.items() if ps == s
+                           and f"/physical-therapy/{a}/" not in guides and "physical-therapy" not in services]
         picked = [by_url[u] for u in guides if u in by_url]
         if picked:
             li = "\n".join(f'              <li><a href="{x["url"]}">{esc(x.get("card_title") or strip_tags(x["h1"]))}</a></li>' for x in picked)

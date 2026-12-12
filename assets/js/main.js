@@ -201,19 +201,19 @@ document.addEventListener('click', function (e) {
   } catch (err) {}
 });
 
-/* "What are your wellness goals?" finder on /nine-pillars/. Choices stay in the browser. */
-(function () {
-  var box = document.querySelector('[data-goal-finder]');
+/* "What are your wellness goals?" finder (homepage and /nine-pillars/). Choices stay in the browser. */
+document.querySelectorAll('[data-finder]').forEach(function (sec) {
+  var box = sec.querySelector('[data-goal-finder]');
+  var results = sec.querySelectorAll('.goal-result[data-pillar]');
+  var status = sec.querySelector('[data-goal-status]');
+  var reset = sec.querySelector('[data-goal-reset]');
   if (!box) return;
-  var blocks = document.querySelectorAll('.pillar-block[data-pillar]');
-  var status = document.querySelector('[data-goal-status]');
-  var reset = document.querySelector('[data-goal-reset]');
   function update() {
     var picked = Array.prototype.map.call(box.querySelectorAll('input:checked'), function (i) { return i.value; });
-    blocks.forEach(function (b) { b.hidden = picked.length > 0 && picked.indexOf(b.getAttribute('data-pillar')) < 0; });
+    results.forEach(function (r) { r.hidden = picked.indexOf(r.getAttribute('data-pillar')) < 0; });
     if (status) status.textContent = picked.length
-      ? 'Showing ' + picked.length + ' of 9 pillars that match your goals.'
-      : 'Showing all nine pillars.';
+      ? 'Showing services for ' + picked.length + (picked.length === 1 ? ' goal.' : ' goals.')
+      : 'Choose a goal to see matching services.';
     if (reset) reset.hidden = picked.length === 0;
   }
   box.addEventListener('change', update);
@@ -222,4 +222,38 @@ document.addEventListener('click', function (e) {
     update();
     box.querySelector('input').focus();
   });
-})();
+  update();
+});
+
+/* Request a Callback / Opening Updates: front end only. Nothing is sent or stored. */
+document.querySelectorAll('form[data-gw-form]').forEach(function (form) {
+  var msg = form.querySelector('[data-form-msg]');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var errors = [];
+    form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+    form.querySelectorAll('[required]').forEach(function (el) {
+      var bad = el.type === 'checkbox' ? !el.checked : !el.value.trim();
+      if (!bad && el.type === 'email' && el.value && !el.checkValidity()) bad = true;
+      if (bad) { el.setAttribute('aria-invalid', 'true'); errors.push(el); }
+    });
+    if (form.getAttribute('data-gw-form') === 'opening') {
+      var ph = form.querySelector('[name=phone]'), em = form.querySelector('[name=email]');
+      if (!ph.value.trim() && !em.value.trim()) { ph.setAttribute('aria-invalid', 'true'); em.setAttribute('aria-invalid', 'true'); errors.push(ph); }
+      else if (em.value.trim() && !em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); errors.push(em); }
+    } else {
+      var em2 = form.querySelector('[name=email]');
+      if (em2.value.trim() && !em2.checkValidity()) { em2.setAttribute('aria-invalid', 'true'); errors.push(em2); }
+    }
+    msg.hidden = false;
+    if (errors.length) {
+      msg.className = 'form-msg form-msg--error';
+      msg.textContent = 'Please check the highlighted fields.';
+      errors[0].focus();
+      return;
+    }
+    msg.className = 'form-msg';
+    msg.innerHTML = '<strong>Online requests are coming soon.</strong> Your information was not sent. Please call us at <a href="tel:+13692220979">(369) 222-0979</a>.';
+    if (typeof window.gwTrack === 'function') { try { window.gwTrack('form_attempt', { form: form.getAttribute('data-gw-form'), page: location.pathname }); } catch (err) {} }
+  });
+});

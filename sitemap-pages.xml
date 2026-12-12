@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.generationswellness.net/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/about/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/benefits/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/cardiac-screening/</loc>
@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://www.generationswellness.net/contact/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/cost/</loc>
@@ -102,11 +102,7 @@
   </url>
   <url>
     <loc>https://www.generationswellness.net/faq/</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://www.generationswellness.net/for-physicians/</loc>
-    <lastmod>2026-09-17</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/hbot-research/</loc>
@@ -146,7 +142,11 @@
   </url>
   <url>
     <loc>https://www.generationswellness.net/hyperbaric-oxygen-therapy/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://www.generationswellness.net/insurance-and-payment/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/insurance/</loc>
@@ -399,6 +399,14 @@
   <url>
     <loc>https://www.generationswellness.net/privacy-policy/</loc>
     <lastmod>2026-10-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.generationswellness.net/refer-a-patient/</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://www.generationswellness.net/request/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.generationswellness.net/safety/</loc>
