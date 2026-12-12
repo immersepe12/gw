@@ -3,7 +3,7 @@ Wellness Education Center and the "How this service supports your wellness" bloc
 
 Pillars, services and goals are as approved by Genevieve Bautista, RN (WhatsApp, 2026-12-11).
 Services that have a page link to it and show its live status (available / planned). Programs with no page
-yet (orthopedics, corporate wellness, telehealth, ...) are shown as "Planned program", never as bookable.
+yet (orthopedics, corporate wellness, telehealth, ...) are shown with a planned label (labels per Genevieve, 11 Dec), never as bookable.
 """
 
 # service keys match build_pages.SERVICES
@@ -37,7 +37,7 @@ PILLARS = [
     ("physical", "Physical Wellness", "Recovery, mobility, strength and physical function",
      "Recover, move better and get stronger",
      ["hbot", "physical-therapy", "wound-care", "pain-management", "iv-therapy"],
-     [("Orthopedics", "Planned program")], [], []),
+     [("Orthopedics", "Planned Service")], [], []),
     ("emotional", "Emotional Wellness", "Emotional resilience, stress management and coping skills",
      "Manage stress and build coping skills",
      ["counseling", "pain-management"],
@@ -49,7 +49,7 @@ PILLARS = [
     ("social", "Social Wellness", "Meaningful relationships, communication and community participation",
      "Strengthen relationships and take part in community life",
      ["counseling", "pediatric-therapy"],
-     [("Family education", "Planned program"), ("Corporate wellness", "Planned program")], [],
+     [("Family education", "Planned program"), ("Corporate wellness", "Planned Program")], [],
      ["/counseling/teens-and-children/"]),
     ("spiritual", "Spiritual Wellness", "Purpose, personal values, hope and meaning",
      "Find purpose, hope and meaning",
@@ -59,18 +59,18 @@ PILLARS = [
     ("occupational", "Occupational Wellness", "Independence, productivity and return to daily activities",
      "Get back to work and daily activities",
      ["physical-therapy", "occupational-therapy", "pain-management"],
-     [("Orthopedics", "Planned program"), ("Corporate wellness", "Planned program")], [], []),
+     [("Orthopedics", "Planned Service"), ("Corporate wellness", "Planned Program")], [], []),
     ("environmental", "Environmental Wellness", "Safer, more accessible living and working environments",
      "Make home and work safer and easier to get around",
      ["occupational-therapy"],
-     [("Home safety guidance", "Planned program"), ("Telehealth", "Planned program")],
+     [("Home safety guidance", "Planned program"), ("Telehealth", "Planned Virtual Care")],
      [("Fall-prevention education", "/physical-therapy/balance-and-fall-prevention/", "Guide")],
      ["/physical-therapy/balance-and-fall-prevention/"]),
     ("financial", "Financial Wellness", "Understanding healthcare expenses and making informed financial decisions",
      "Understand costs before care",
      [],
      [("Self-pay packages", "Pricing coming soon"), ("Insurance participation", "Planned"),
-      ("Membership options", "Planned program")],
+      ("Membership options", "Membership Program in Development")],
      [("Transparent self-pay pricing", "/self-pay-pricing/", "Guide"), ("Cost estimates", "/cost/", "Guide"),
       ("Insurance questions", "/insurance/", "Guide")],
      ["/self-pay-pricing/", "/cost/", "/insurance/", "/physical-therapy/cost/"]),
