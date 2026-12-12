@@ -2156,3 +2156,6 @@ h3 .status-tag { vertical-align: middle; margin-left: .4em; font-family: var(--f
 .svc-collapse > .svc-collapse__body { padding: 0 var(--space-6) var(--space-6); }
 .svc-cards--featured { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
 .gw-form [aria-invalid="true"] { border-color: #9b2c2c !important; box-shadow: 0 0 0 2px rgba(155, 44, 44, .25); }
+.team-grid--home { align-items: start; }
+.team-grid--home .team-card h3 a { color: inherit; }
+.closing-statement .prose { margin-inline: auto; }
