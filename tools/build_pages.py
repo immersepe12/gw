@@ -129,13 +129,15 @@ SITE_NODES = [
         "hasMap": "https://www.google.com/maps/search/?api=1&query=Generations+Wellness+1801+H+Street+Suite+C-1+Modesto+CA+95354",
         "areaServed": AREA_SERVED,
         "isAcceptingNewPatients": True,
-        "medicalSpecialty": ["Physiotherapy", "SpeechPathology"],
-        "availableService": [{"@id": f"{BASE}/#{k}"} for k, _, _, _ in SERVICES] + [{"@id": f"{BASE}/#infusion"}],
+        "medicalSpecialty": ["Physiotherapy"],
+        # Only services accepting appointments are listed as available/offered (planned ones stay out).
+        "availableService": [{"@id": f"{BASE}/#{k}"} for k, _, _, _ in SERVICES if SERVICE_STATUS.get(k) == "available"],
         "knowsAbout": ["Hyperbaric oxygen therapy", "Wound care", "Diabetic foot ulcers", "IV therapy", "Physical therapy",
                        "Occupational therapy", "Pediatric speech therapy", "Pediatric developmental therapy", "Counseling",
                        "Non-opioid pain management", "Radiation injury", "Skin grafts and flaps"],
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [
-            {"@type": "Offer", "itemOffered": {"@id": f"{BASE}/#{k}"}} for k, _, _, _ in SERVICES]},
+            {"@type": "Offer", "itemOffered": {"@id": f"{BASE}/#{k}"}} for k, _, _, _ in SERVICES
+            if SERVICE_STATUS.get(k) == "available"]},
         "sameAs": ["https://www.facebook.com/people/Generations-Wellness/61594639832610/", "https://www.instagram.com/generations_wellness_/"],
     },
     *[{"@type": t, "@id": f"{BASE}/#{k}", "name": n, "url": f"{BASE}{u}", "provider": {"@id": f"{BASE}/#clinic"}}
