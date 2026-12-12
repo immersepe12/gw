@@ -2100,3 +2100,6 @@ h3 .status-tag { vertical-align: middle; margin-left: .4em; font-family: var(--f
 .team-photo--placeholder { background: var(--green-900, #034439); color: var(--gold-400, #e2c46b); border: 2px solid var(--gold-500, #c9a646);
   font-family: var(--font-display); font-size: 2rem; letter-spacing: .08em; margin-bottom: 0; }
 @media (max-width: 47.99em) { .team-card--bio { grid-template-columns: 1fr; } }
+.team-subhead { margin: var(--space-5) 0 var(--space-2); font-size: 1rem; color: var(--green-900, #034439); }
+.team-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+@media (min-width: 48em) { .team-list--cols { grid-template-columns: repeat(2, 1fr); column-gap: var(--space-7); } }
