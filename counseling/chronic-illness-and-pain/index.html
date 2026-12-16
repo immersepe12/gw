@@ -34,7 +34,7 @@
   <!-- css -->
   <link rel="preload" href="/assets/fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/site.min.css?v=1c092bbcf1">
+  <link rel="stylesheet" href="/assets/css/site.min.css?v=060d4a34eb">
   <!-- /css -->
 
   <script type="application/ld+json">
@@ -56,8 +56,8 @@
       "url": "https://www.generationswellness.net/",
       "logo": "https://www.generationswellness.net/assets/img/icon-gw-512.png",
       "image": "https://www.generationswellness.net/assets/img/og-image.jpg",
-      "slogan": "Holistic Health, For Every Stage of Life",
-      "description": "Physician-led outpatient medical practice in downtown Modesto, CA. Hyperbaric oxygen therapy and adult physical therapy are accepting appointments; other services are planned and will open in stages.",
+      "slogan": "Live Well. Age Well. Thrive Together.",
+      "description": "Physician-led outpatient medical practice in downtown Modesto, CA, offering integrated care guided by the multigenerational Nine Pillars of Wellness. Generations Wellness's Nine Pillars of Wellness framework was developed under the leadership of Dr. Rajwinder Singh Bahia. Hyperbaric oxygen therapy and adult physical therapy are accepting appointments; other services are planned and will open in stages.",
       "telephone": "+13692220979",
       "contactPoint": [
         {
@@ -80,7 +80,29 @@
         "latitude": 37.6452296,
         "longitude": -120.9912123
       },
-      "hasMap": "https://www.google.com/maps/search/?api=1&query=Generations+Wellness+1801+H+Street+Suite+C-1+Modesto+CA+95354",
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=37.6452296%2C-120.9912123",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+          ],
+          "opens": "08:00",
+          "closes": "19:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Saturday"
+          ],
+          "opens": "08:00",
+          "closes": "18:00"
+        }
+      ],
       "areaServed": [
         {
           "@type": "City",
@@ -347,7 +369,7 @@
         "occupationalCategory": "29-1216"
       },
       "medicalSpecialty": "InternalMedicine",
-      "description": "Medical director of Generations Wellness Medical Practice in Modesto, CA.",
+      "description": "Medical director of Generations Wellness Medical Practice in Modesto, CA. Generations Wellness's Nine Pillars of Wellness framework was developed under the leadership of Dr. Rajwinder Singh Bahia.",
       "knowsAbout": [
         "Hyperbaric medicine",
         "Wound care",
@@ -591,7 +613,7 @@
   <div class="utility-bar">
     <div class="container container--wide utility-inner">
       <p class="utility-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Outpatient medical practice · 1801 H Street, Suite C-1, Modesto</span></p>
-      <p class="utility-phones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><a href="tel:+13692220979">Scheduling (369) 222-0979</a></p>
+      <p class="utility-phones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><a href="tel:+13692220979">Scheduling (369) 222-0979</a><span class="utility-sep" aria-hidden="true"></span><span>Mon–Fri 8 AM–7 PM · Sat 8 AM–6 PM</span></p>
     </div>
   </div>
   <!-- /utility -->
@@ -606,8 +628,8 @@
       </a>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
-          <li class="has-menu"><a href="/services/" class="menu-trigger" aria-current="page">Services<svg class="chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
-            <div class="mega"><div class="mega-inner">
+          <li class="has-menu"><a href="/services/" class="menu-trigger" aria-current="page">Services</a><button class="submenu-btn" type="button" aria-expanded="false" aria-controls="menu-services"><span class="visually-hidden">Show Services menu</span><svg class="chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="mega" id="menu-services"><div class="mega-inner">
               <p class="mega-kicker">Our Services · Outpatient care in Modesto</p>
               <ul class="mega-grid">
               <li><a href="/physical-therapy/"><span class="mega-name">Physical Therapy</span><span class="mega-desc">Pain, injury and post-surgery rehab</span><span class="status-tag status-tag--available">Now Accepting Appointments</span></a></li>
@@ -624,22 +646,30 @@
               <li><a href="/hearing-screening/"><span class="mega-name">Hearing Screening</span><span class="mega-desc">Quick checks of how well you hear</span><span class="status-tag status-tag--planned">Planned Service</span></a></li>
               <li><a href="/cardiac-screening/"><span class="mega-name">Cardiac Screening</span><span class="mega-desc">Heart checks such as an ECG</span><span class="status-tag status-tag--planned">Planned Service</span></a></li>
               </ul>
-              <a class="mega-all" href="/services/">See all services and how to start &rarr;</a>
+              <p class="mega-foot"><a class="mega-all" href="/services/">All services and how to start &rarr;</a> · <a class="mega-all" href="/self-pay-pricing/">Pricing</a> · <a class="mega-all" href="/insurance-and-payment/">Insurance &amp; Payment Options</a></p>
             </div></div>
           </li>
-          <li><a href="/new-patients/">New Patients</a></li>
-          <li><a href="/self-pay-pricing/">Pricing</a></li>
-          <li><a href="/learn/">Learn</a></li>
-          <li><a href="/about/">About</a></li>
+          <li class="has-menu has-drop"><a href="/nine-pillars/" class="menu-trigger">Our 9 Pillars</a><button class="submenu-btn" type="button" aria-expanded="false" aria-controls="menu-our-9-pillars"><span class="visually-hidden">Show Our 9 Pillars menu</span><svg class="chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <ul class="drop" id="menu-our-9-pillars"><li><a href="/nine-pillars/">Our 9 Pillars</a></li><li><a href="/live-the-nine/">Live the Nine</a></li><li><a href="/wellness-circle/">Join the GW Wellness Circle</a></li><li><a href="/wellness-education/">Wellness Education Center</a></li></ul>
+          </li>
+          <li class="has-menu has-drop"><a href="/new-patients/" class="menu-trigger">New Patients</a><button class="submenu-btn" type="button" aria-expanded="false" aria-controls="menu-new-patients"><span class="visually-hidden">Show New Patients menu</span><svg class="chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <ul class="drop" id="menu-new-patients"><li><a href="/new-patients/">New Patients</a></li><li><a href="/what-to-expect/">What to Expect</a></li><li><a href="/faq/">FAQ</a></li></ul>
+          </li>
+          <li class="has-menu has-drop"><a href="/about/" class="menu-trigger">About</a><button class="submenu-btn" type="button" aria-expanded="false" aria-controls="menu-about"><span class="visually-hidden">Show About menu</span><svg class="chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <ul class="drop" id="menu-about"><li><a href="/about/#our-story">Our Story</a></li><li><a href="/about/#founders">Founders</a></li><li><a href="/about/#care-team">Clinical Team</a></li><li><a href="/contact/">Contact</a></li></ul>
+          </li>
           <li><a href="/refer-a-patient/">Refer a Patient</a></li>
-          <li><a href="/contact/">Contact</a></li>
         </ul>
         <div class="nav-cta">
-          <a class="btn btn--primary" href="tel:+13692220979">Call to Schedule</a>
+          <a class="btn btn--primary" href="tel:+13692220979">Call (369) 222-0979</a>
+          <a class="btn btn--secondary-on-dark" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>
           <p class="nav-phones">Scheduling: <a href="tel:+13692220979">(369) 222-0979</a></p>
         </div>
       </nav>
-      <a class="btn btn--primary btn--sm header-cta" href="tel:+13692220979">Call to Schedule</a>
+      <div class="header-ctas">
+        <a class="btn btn--secondary-on-dark btn--sm header-req" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>
+        <a class="btn btn--primary btn--sm header-cta" href="tel:+13692220979"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call (369) 222-0979</a>
+      </div>
       <a class="btn btn--primary btn--sm header-call" href="tel:+13692220979" aria-label="Call our office, (369) 222-0979"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="visually-hidden">Menu</span>
@@ -906,7 +936,8 @@
           <div class="footer-brand">
             <img src="/assets/img/logo-gw-160.webp" alt="" width="72" height="72" loading="lazy">
             <p class="footer-wordmark">Generations<span>Wellness</span></p>
-            <p class="footer-tagline">Holistic Health, For Every Stage of Life</p>
+            <p class="footer-tagline">Live Well. Age Well. Thrive Together.</p>
+            <p class="footer-purpose">No Family Left Behind</p>
           </div>
           <nav class="footer-col" aria-label="Services">
             <span class="kicker">Services</span>
@@ -947,7 +978,7 @@
               Generations Wellness<br>
               1801 H Street, Suite C-1<br>
               Modesto, CA 95354<br>
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=Generations+Wellness+1801+H+Street+Suite+C-1+Modesto+CA+95354" rel="noopener">Get directions</a>
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=37.6452296%2C-120.9912123" rel="noopener">Get directions</a>
             </address>
             <p class="small mt-4">Visits by appointment.</p>
             <p class="small mt-4">Serving the Central Valley, including <a href="/service-area/turlock/">Turlock</a>, <a href="/service-area/manteca/">Manteca</a>, <a href="/service-area/stockton/">Stockton</a> and <a href="/service-area/merced/">Merced</a>. <a href="/service-area/">All towns we serve</a>.</p>
@@ -956,10 +987,10 @@
             <span class="kicker">Contact</span>
             <ul>
               <li>Scheduling: <a href="tel:+13692220979">(369) 222-0979</a></li>
-              
+              <li>Clinic hours: <ul class="hours-list hours-list--footer"><li><span class="hours-day">Monday–Friday</span> <span class="hours-time">8 AM–7 PM</span></li><li><span class="hours-day">Saturday</span> <span class="hours-time">8 AM–6 PM</span></li><li><span class="hours-day">Sunday</span> <span class="hours-time">Closed</span></li></ul></li>
               <li><a href="mailto:marketing@generationswellness.net">marketing@generationswellness.net</a> <span class="small">(general questions only)</span></li>
               <li><a href="https://www.instagram.com/generations_wellness_/" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/people/Generations-Wellness/61594639832610/" rel="noopener">Facebook</a></li>
-              <li><a href="/about/#care-team">Meet our care team</a></li>
+              <li><a href="/about/#care-team">Meet our clinical team</a></li>
             </ul>
             <p class="small mt-4">For scheduling and general questions, please call our office. Please do not email symptoms, medical records, or insurance documents to our general inbox. Call us for instructions on how to share that information securely.</p>
             <p class="small mt-4">Physicians: we welcome referrals and will coordinate care with your office. <a href="/refer-a-patient/">Refer a patient</a>.</p>
@@ -980,6 +1011,6 @@
     </nav>
   </footer>
 
-  <script src="/assets/js/main.js?v=943add28e0" defer></script>
+  <script src="/assets/js/main.js?v=bcbb1aee82" defer></script>
 </body>
 </html>

@@ -6,6 +6,20 @@ Services that have a page link to it and show its live status (available / plann
 yet (orthopedics, corporate wellness, telehealth, ...) are shown with a planned label (labels per Genevieve, 11 Dec), never as bookable.
 """
 
+# Brand identity (Genevieve, HBOT website group, 13 and 15 Dec 2026). One place to swap wording.
+PURPOSE = "No Family Left Behind"
+PHILOSOPHY = "Nine Pillars of Wellness"
+MOVEMENT = "Live the Nine"
+COMMUNITY = "The GW Wellness Circle"
+TAGLINE = "Live Well. Age Well. Thrive Together."
+PHILOSOPHY_LINE = "Nine Pillars. One Life. Every Generation."
+# Genevieve's suggested credit (15 Dec). Still needs Dr. Bahia's approval: change it here only.
+BAHIA_CREDIT = ("Generations Wellness's Nine Pillars of Wellness framework was developed under the leadership of "
+                "Dr. Rajwinder Singh Bahia.")
+# Community commitment only: no outreach assistance or eligibility is described until programs are confirmed.
+PURPOSE_NOTE = ("No Family Left Behind is our community commitment. Details of any community programs will be "
+                "shared once those programs are confirmed.")
+
 # service keys match build_pages.SERVICES
 SERVICE_URL = {
     "hbot": "/hyperbaric-oxygen-therapy/", "physical-therapy": "/physical-therapy/", "wound-care": "/wound-care/",
@@ -186,6 +200,7 @@ def home_section():
           <span class="gold-rule"></span>
         </div>
         <div class="prose">
+          <p class="pillars-credit"><strong>{BAHIA_CREDIT}</strong></p>
           <p>At Generations Wellness, we believe that true wellness extends beyond physical health. It encompasses how you feel, think, move, connect, work, and live.</p>
           <p>Our approach is guided by nine interconnected pillars of wellness, bringing together physician-led medical care, rehabilitation, preventive health, and supportive wellness services under one roof as our programs expand.</p>
           <p>From childhood development to adulthood, recovery, and healthy aging, our commitment is to understand your individual needs and help you pursue a healthier, more independent, and fulfilling life.</p>
@@ -193,10 +208,10 @@ def home_section():
         <ul class="pillars-grid pillars-grid--cards" role="list">
 {cards}
         </ul>
-        <p class="pillars-tagline">Your Health. Your Goals. Your Generations.</p>
+        <p class="pillars-tagline">{PHILOSOPHY_LINE}</p>
         <div class="hero-actions pillars-actions">
           <a class="btn btn--primary" href="/nine-pillars/" data-track="pillar_cta">Explore Our 9 Pillars</a>
-          <a class="btn btn--secondary" href="#goals" data-track="pillar_cta">Find the Right Service</a>
+          <a class="btn btn--secondary" href="/live-the-nine/" data-track="pillar_cta">Live the Nine</a>
           <a class="btn btn--secondary" href="/contact/" data-track="pillar_cta">Contact Our Team</a>
         </div>
       </div>
@@ -345,3 +360,85 @@ def edu_center(pages, names, esc, strip_tags):
       </div>
     </section>
 '''
+
+
+# ---------------------------------------------------------------- brand round (Genevieve, 13-15 Dec 2026)
+def tbc(text="To be confirmed"):
+    return f'<span class="tbc">{text}</span>'
+
+
+def photo_slot(label, who):
+    """Placeholder for an approved photo. Nothing is shown until the clinic supplies an authorized image."""
+    return (f'<div class="photo-slot" role="img" aria-label="Photo placeholder: {label} of {who}, coming soon">'
+            f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+            f'{tbc(label.capitalize() + " coming soon")}</div>')
+
+
+def video_slot(slug, title, presenter):
+    """A planned video: frame, caption line and transcript, all placeholders until the video is approved."""
+    return f'''<figure class="video-slot" id="video-{slug}" aria-labelledby="video-{slug}-t">
+            <div class="video-frame" role="img" aria-label="Video placeholder: {title}, coming soon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>
+              {tbc("Video coming soon")}
+            </div>
+            <figcaption>
+              <strong id="video-{slug}-t">{title}</strong>
+              <span>Presented by {presenter}. Closed captions: {tbc("Coming soon")}</span>
+            </figcaption>
+            <details class="transcript">
+              <summary>Read the transcript</summary>
+              <p>{tbc("Coming soon")} A full transcript will be posted here with the video.</p>
+            </details>
+          </figure>'''
+
+
+# The section text is Genevieve's (13 Dec 2026), word for word. ORIGIN_ROLE is kept separate so it can
+# be swapped together with BAHIA_CREDIT once Dr. Bahia approves the wording.
+ORIGIN_ROLE = "Medical Director &amp; Originator of the Nine Pillars of Wellness"
+
+
+def inspiration_section():
+    return f'''
+    <section class="section section--card-bg" id="inspiration" aria-labelledby="inspiration-h">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">The Origin of Our Philosophy</p>
+          <h2 id="inspiration-h">The Inspiration Behind Our Nine Pillars</h2>
+          <span class="gold-rule"></span>
+        </div>
+        <div class="inspiration-grid">
+          <div class="inspiration-person">
+            {photo_slot("authorized headshot", "Dr. Rajwinder Singh Bahia")}
+            <p class="inspiration-name"><strong>Dr. Rajwinder Singh Bahia</strong></p>
+            <p class="small">{ORIGIN_ROLE}</p>
+          </div>
+          <div class="prose">
+            <p>Our Nine Pillars philosophy originated from Dr. Bahia's belief that wellness extends beyond physical health and encompasses the interconnected dimensions of life.</p>
+            <p>His concept serves as the philosophical foundation of the Generations Wellness Movement, inspiring our approach to whole-person wellness, education and community engagement.</p>
+            <p class="pillars-credit">{BAHIA_CREDIT}</p>
+            {video_slot("bahia-intro", "An Introduction to the Nine Pillars of Wellness", "Dr. Rajwinder Singh Bahia")}
+          </div>
+        </div>
+      </div>
+    </section>
+'''
+
+
+def live_band():
+    """Homepage band before the closing statement: Live the Nine / GW Wellness Circle."""
+    return f'''<!-- live-band -->
+    <section class="section live-band depth" id="live-the-nine" aria-labelledby="live-band-h">
+      <div class="container live-band-inner">
+        <div>
+          <p class="kicker kicker--on-dark">{PHILOSOPHY_LINE}</p>
+          <h2 id="live-band-h">{MOVEMENT} <em class="text-gold-gradient">with Us</em></h2>
+          <p>{MOVEMENT} brings the {PHILOSOPHY} into everyday life for every generation in the family. {COMMUNITY} is our voluntary community list for education, community events once they are scheduled, and updates when new services open.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="/live-the-nine/">Discover {MOVEMENT}</a>
+          <a class="btn btn--secondary-on-dark" href="/wellness-circle/">Join {COMMUNITY}</a>
+        </div>
+      </div>
+    </section>
+    <!-- /live-band -->'''

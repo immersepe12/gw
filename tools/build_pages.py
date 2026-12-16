@@ -45,9 +45,27 @@ CORE_TITLES = {
 CALLBACK_HOURS = ""  # e.g. "Mon–Fri, 9 a.m.–5 p.m."
 AWAIT = '<span class="await" data-await="{key}">[{label}: awaiting clinic confirmation]</span>'
 # Unconfirmed details are HIDDEN (round-2 feedback, 2026-12-09), not shown as markers.
-HOURS_HTML = esc_h(CALLBACK_HOURS) if CALLBACK_HOURS else ""
-HOURS_UTIL = f'<span class="utility-sep" aria-hidden="true"></span><span>{HOURS_HTML}</span>' if HOURS_HTML else ""
-HOURS_LI = f"<li>Callback hours: {HOURS_HTML}</li>" if HOURS_HTML else ""
+# Clinic hours confirmed by Genevieve (HBOT website group, 15 Dec 2026). Callback hours stay unpromised:
+# they must match real staff coverage (CALLBACK_HOURS above stays empty and hidden).
+CLINIC_HOURS = [("Monday–Friday", "8 AM–7 PM", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "08:00", "19:00"),
+                ("Saturday", "8 AM–6 PM", ["Saturday"], "08:00", "18:00"),
+                ("Sunday", "Closed", [], None, None)]
+OPENING_HOURS_SPEC = [{"@type": "OpeningHoursSpecification", "dayOfWeek": d, "opens": o, "closes": c}
+                      for _, _, d, o, c in CLINIC_HOURS if d]
+
+
+def hours_list(cls="hours-list"):
+    rows = "".join(f'<li><span class="hours-day">{day}</span> <span class="hours-time">{t}</span></li>'
+                   for day, t, *_ in CLINIC_HOURS)
+    return f'<ul class="{cls}">{rows}</ul>'
+
+
+HOURS_UTIL = '<span class="utility-sep" aria-hidden="true"></span><span>Mon–Fri 8 AM–7 PM · Sat 8 AM–6 PM</span>'
+HOURS_LI = f'<li>Clinic hours: {hours_list("hours-list hours-list--footer")}</li>'
+# Directions go to the clinic's exact pin (schema geo), never a name search that can land on another listing.
+GEO = (37.6452296, -120.9912123)
+MAPS_URL = f"https://www.google.com/maps/search/?api=1&query={GEO[0]}%2C{GEO[1]}"
+MAPS_HREF = MAPS_URL.replace("&", "&amp;")
 EMAIL_NOTE = ("For scheduling and general questions, please call our office. Please do not email symptoms, "
               "medical records, or insurance documents to our general inbox. Call us for instructions on how "
               "to share that information securely.")
@@ -92,9 +110,22 @@ def status_of(key):
 
 STATUS_LABEL = {"available": "Now Accepting Appointments", "planned": "Planned Service"}
 
-NAV = [("/services/", "Services"), ("/new-patients/", "New Patients"),
-       ("/self-pay-pricing/", "Pricing"), ("/learn/", "Learn"), ("/about/", "About"),
-       ("/refer-a-patient/", "Refer a Patient"), ("/contact/", "Contact")]
+# Grouped navigation (Genevieve, 15 Dec 2026). Services, Our 9 Pillars, Refer a Patient and scheduling
+# (Call + Request an Appointment) stay at the top level. Each group is a disclosure menu: the label links to
+# the group's main page and a separate button opens the submenu (keyboard, touch and mobile).
+NAV_GROUPS = [
+    ("Services", "/services/", None),
+    ("Our 9 Pillars", "/nine-pillars/", [("/nine-pillars/", "Our 9 Pillars"), ("/live-the-nine/", "Live the Nine"),
+                                         ("/wellness-circle/", "Join the GW Wellness Circle"),
+                                         ("/wellness-education/", "Wellness Education Center")]),
+    ("New Patients", "/new-patients/", [("/new-patients/", "New Patients"), ("/what-to-expect/", "What to Expect"),
+                                        ("/faq/", "FAQ")]),
+    ("About", "/about/", [("/about/#our-story", "Our Story"), ("/about/#founders", "Founders"),
+                          ("/about/#care-team", "Clinical Team"), ("/contact/", "Contact")]),
+    ("Refer a Patient", "/refer-a-patient/", None),
+]
+SERVICES_EXTRA = [("/self-pay-pricing/", "Pricing"), ("/insurance-and-payment/", "Insurance &amp; Payment Options")]
+NAV = [(u, label) for label, u, _ in NAV_GROUPS]
 
 FOOTER_COLS = [
     ("Services", [(u, n) for _, u, n, _ in SERVICES]),
@@ -118,15 +149,16 @@ SITE_NODES = [
         "url": f"{BASE}/",
         "logo": f"{BASE}/assets/img/icon-gw-512.png",
         "image": f"{BASE}/assets/img/og-image.jpg",
-        "slogan": "Holistic Health, For Every Stage of Life",
-        "description": "Physician-led outpatient medical practice in downtown Modesto, CA. Hyperbaric oxygen therapy and adult physical therapy are accepting appointments; other services are planned and will open in stages.",
+        "slogan": "Live Well. Age Well. Thrive Together.",
+        "description": "Physician-led outpatient medical practice in downtown Modesto, CA, offering integrated care guided by the multigenerational Nine Pillars of Wellness. " + PL.BAHIA_CREDIT + " Hyperbaric oxygen therapy and adult physical therapy are accepting appointments; other services are planned and will open in stages.",
         "telephone": "+13692220979",
         "contactPoint": [{"@type": "ContactPoint", "telephone": "+13692220979", "contactType": "appointments"}],
         "email": "marketing@generationswellness.net",
         "address": {"@type": "PostalAddress", "streetAddress": "1801 H Street, Suite C-1", "addressLocality": "Modesto",
                     "addressRegion": "CA", "postalCode": "95354", "addressCountry": "US"},
-        "geo": {"@type": "GeoCoordinates", "latitude": 37.6452296, "longitude": -120.9912123},
-        "hasMap": "https://www.google.com/maps/search/?api=1&query=Generations+Wellness+1801+H+Street+Suite+C-1+Modesto+CA+95354",
+        "geo": {"@type": "GeoCoordinates", "latitude": GEO[0], "longitude": GEO[1]},
+        "hasMap": MAPS_URL,
+        "openingHoursSpecification": OPENING_HOURS_SPEC,
         "areaServed": AREA_SERVED,
         "isAcceptingNewPatients": True,
         "medicalSpecialty": ["Physiotherapy"],
@@ -149,7 +181,7 @@ SITE_NODES = [
      "honorificSuffix": "MD", "jobTitle": "Medical Director",
      "hasOccupation": {"@type": "Occupation", "name": "Physician", "occupationalCategory": "29-1216"},
      "medicalSpecialty": "InternalMedicine",
-     "description": "Medical director of Generations Wellness Medical Practice in Modesto, CA.",
+     "description": "Medical director of Generations Wellness Medical Practice in Modesto, CA. " + PL.BAHIA_CREDIT,
      "knowsAbout": ["Hyperbaric medicine", "Wound care", "Pain management", "Internal medicine"], "worksFor": {"@id": f"{BASE}/#clinic"}, "url": f"{BASE}/about/"},
     {"@type": "WebSite", "@id": f"{BASE}/#website", "name": PRACTICE, "url": f"{BASE}/"},
 ]
@@ -247,32 +279,41 @@ PIN_SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
            'stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>')
 
 
+def _menu_btn(label, mid):
+    return (f'<button class="submenu-btn" type="button" aria-expanded="false" aria-controls="{mid}">'
+            f'<span class="visually-hidden">Show {label} menu</span>{CHEVRON}</button>')
+
+
 def nav(current):
     cur = ' aria-current="page"'
-    in_services = current == "/services/" or any(current.startswith(u) for _, u, _, _ in SERVICES)
+    in_services = current == "/services/" or any(current.startswith(u) for _, u, _, _ in SERVICES) or \
+        current in [u for u, _ in SERVICES_EXTRA]
     items = []
-    for u, label in NAV:
+    for label, u, sub in NAV_GROUPS:
         if u == "/services/":
             links = "\n".join(
                 f'              <li><a href="{su}"{cur if su == current else ""}><span class="mega-name">{n}</span>'
                 f'<span class="mega-desc">{SERVICE_BLURBS[su]}</span>'
                 f'<span class="status-tag status-tag--{status_of(k)}">{STATUS_LABEL[status_of(k)]}</span></a></li>'
                 for k, su, n, _ in sorted(SERVICES, key=lambda x: status_of(x[0]) != "available"))
+            extra = " · ".join(f'<a class="mega-all" href="{xu}"{cur if xu == current else ""}>{xn}</a>' for xu, xn in SERVICES_EXTRA)
             items.append(
-                f'          <li class="has-menu"><a href="/services/" class="menu-trigger"{cur if in_services else ""}>Services{CHEVRON}</a>\n'
-                f'            <div class="mega"><div class="mega-inner">\n'
+                f'          <li class="has-menu"><a href="/services/" class="menu-trigger"{cur if in_services else ""}>Services</a>{_menu_btn("Services", "menu-services")}\n'
+                f'            <div class="mega" id="menu-services"><div class="mega-inner">\n'
                 f'              <p class="mega-kicker">Our Services · Outpatient care in Modesto</p>\n'
                 f'              <ul class="mega-grid">\n{links}\n              </ul>\n'
-                f'              <a class="mega-all" href="/services/">See all services and how to start &rarr;</a>\n'
+                f'              <p class="mega-foot"><a class="mega-all" href="/services/">All services and how to start &rarr;</a> · {extra}</p>\n'
                 f'            </div></div>\n          </li>')
-        elif u == "/hyperbaric-oxygen-therapy/":
-            continue
+        elif sub:
+            mid = "menu-" + re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+            active = any(current == su.split("#")[0] for su, _ in sub)
+            lis = "".join(f'<li><a href="{su}"{cur if su == current else ""}>{sn}</a></li>' for su, sn in sub)
+            items.append(f'          <li class="has-menu has-drop"><a href="{u}" class="menu-trigger"{cur if active else ""}>{label}</a>'
+                         f'{_menu_btn(label, mid)}\n            <ul class="drop" id="{mid}">{lis}</ul>\n          </li>')
         else:
             items.append(f'          <li><a href="{u}"{cur if u == current else ""}>{label}</a></li>')
-    if current == "/contact/":
-        cta = f'<a class="btn btn--primary" href="{PHONE_HREF}">Call {PHONE}</a>'
-    else:
-        cta = f'<a class="btn btn--primary" href="{PHONE_HREF}">Call to Schedule</a>'
+    cta = (f'<a class="btn btn--primary" href="{PHONE_HREF}">Call {PHONE}</a>\n'
+           f'          <a class="btn btn--secondary-on-dark" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>')
     body = "\n".join(items)
     return (f'<nav id="site-nav" class="site-nav" aria-label="Main">\n        <ul>\n{body}\n        </ul>\n'
             f'        <div class="nav-cta">\n          {cta}\n          <p class="nav-phones">Scheduling: <a href="{PHONE_HREF}">{PHONE}</a></p>\n        </div>\n      </nav>')
@@ -297,7 +338,10 @@ def site_header(url):
         </span>
       </a>
       {nav(url)}
-      <a class="btn btn--primary btn--sm header-cta" href="{PHONE_HREF}">Call to Schedule</a>
+      <div class="header-ctas">
+        <a class="btn btn--secondary-on-dark btn--sm header-req" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>
+        <a class="btn btn--primary btn--sm header-cta" href="{PHONE_HREF}">{CALL_SVG}Call {PHONE}</a>
+      </div>
       <a class="btn btn--primary btn--sm header-call" href="{PHONE_HREF}" aria-label="Call our office, {PHONE}">{CALL_SVG}Call</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="visually-hidden">Menu</span>
@@ -324,7 +368,8 @@ def footer():
           <div class="footer-brand">
             <img src="/assets/img/logo-gw-160.webp" alt="" width="72" height="72" loading="lazy">
             <p class="footer-wordmark">Generations<span>Wellness</span></p>
-            <p class="footer-tagline">Holistic Health, For Every Stage of Life</p>
+            <p class="footer-tagline">Live Well. Age Well. Thrive Together.</p>
+            <p class="footer-purpose">No Family Left Behind</p>
           </div>
 {cols}          <div class="footer-col">
             <span class="kicker">Visit</span>
@@ -332,7 +377,7 @@ def footer():
               Generations Wellness<br>
               1801 H Street, Suite C-1<br>
               Modesto, CA 95354<br>
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=Generations+Wellness+1801+H+Street+Suite+C-1+Modesto+CA+95354" rel="noopener">Get directions</a>
+              <a href="{MAPS_HREF}" rel="noopener">Get directions</a>
             </address>
             <p class="small mt-4">Visits by appointment.</p>
             <p class="small mt-4">Serving the Central Valley, including <a href="/service-area/turlock/">Turlock</a>, <a href="/service-area/manteca/">Manteca</a>, <a href="/service-area/stockton/">Stockton</a> and <a href="/service-area/merced/">Merced</a>. <a href="/service-area/">All towns we serve</a>.</p>
@@ -344,7 +389,7 @@ def footer():
               {HOURS_LI}
               <li><a href="mailto:marketing@generationswellness.net">marketing@generationswellness.net</a> <span class="small">(general questions only)</span></li>
               <li><a href="https://www.instagram.com/generations_wellness_/" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/people/Generations-Wellness/61594639832610/" rel="noopener">Facebook</a></li>
-              <li><a href="/about/#care-team">Meet our care team</a></li>
+              <li><a href="/about/#care-team">Meet our clinical team</a></li>
             </ul>
             <p class="small mt-4">{EMAIL_NOTE}</p>
             <p class="small mt-4">Physicians: we welcome referrals and will coordinate care with your office. <a href="/refer-a-patient/">Refer a patient</a>.</p>
@@ -392,7 +437,7 @@ def service_hub(url):
     return None
 
 
-FAQ_EXEMPT = {"/request/", "/privacy-policy/", "/medical-disclaimer/", "/editorial-policy/", "/404/"}
+FAQ_EXEMPT = {"/request/", "/live-the-nine/", "/wellness-circle/", "/privacy-policy/", "/medical-disclaimer/", "/editorial-policy/", "/404/"}
 FAQ_MIN = 5
 
 
@@ -1094,6 +1139,7 @@ def refresh_core():
         if rel == "index.html":
             fsec = "<!-- finder -->" + PL.finder_html(SERVICE_NAMES, status_of, kicker="Find the Right Service") + "<!-- /finder -->"
             s2 = re.sub(r"<!-- finder -->.*?<!-- /finder -->", lambda m: fsec, s2, count=1, flags=re.S)
+            s2 = re.sub(r"<!-- live-band -->.*?<!-- /live-band -->", lambda m: PL.live_band(), s2, count=1, flags=re.S)
             sec = PL.home_section()
             if "<!-- pillars -->" in s2:
                 s2 = re.sub(r"<!-- pillars -->.*?<!-- /pillars -->", lambda m: sec, s2, count=1, flags=re.S)
@@ -1105,6 +1151,10 @@ def refresh_core():
                 s2 = re.sub(r"<!-- pillar-service -->.*?<!-- /pillar-service -->", lambda m: sec, s2, count=1, flags=re.S)
             else:
                 s2 = s2.replace("    <!-- at a glance -->", "    " + sec + "\n\n    <!-- at a glance -->", 1)
+        s2 = re.sub(r"<!-- bahia-credit -->.*?<!-- /bahia-credit -->", lambda m: "<!-- bahia-credit -->" + PL.BAHIA_CREDIT + "<!-- /bahia-credit -->", s2, flags=re.S)
+        s2 = re.sub(r"<!-- hours -->.*?<!-- /hours -->", lambda m: "<!-- hours -->" + hours_list() + "<!-- /hours -->", s2, flags=re.S)
+        s2 = s2.replace("https://www.google.com/maps/search/?api=1&amp;query=37.6452296%2C-120.9912123", MAPS_HREF)
+        s2 = s2.replace("https://www.google.com/maps/search/?api=1&query=37.6452296%2C-120.9912123", MAPS_URL)
         s2 = sync_site_graph(s2)
         if rel != "404.html":
             s2 = sync_faq_schema(s2, url)
@@ -1123,6 +1173,14 @@ def main():
             p["_body"] = p["_body"].replace("{{REQUEST_FORMS}}", FORMS.request_forms([(k, n) for k, _, n, _ in SERVICES], status_of))
         if "{{EDU_CENTER}}" in p["_body"]:
             p["_body"] = p["_body"].replace("{{EDU_CENTER}}", PL.edu_center(pages, SERVICE_NAMES, esc, strip_tags))
+    tokens = {"{{BAHIA_CREDIT}}": PL.BAHIA_CREDIT, "{{HOURS}}": hours_list(), "{{MAPS_URL}}": MAPS_HREF,
+              "{{TAGLINE}}": PL.TAGLINE, "{{PURPOSE_NOTE}}": PL.PURPOSE_NOTE, "{{INSPIRATION}}": PL.inspiration_section(),
+              "{{CIRCLE_FORM}}": FORMS.circle_form([(s_, n_) for s_, n_, *_r in PL.PILLARS]),
+              "{{PRICE_HBOT}}": FORMS.pricing_tables("hbot"), "{{PRICE_PT}}": FORMS.pricing_tables("pt"), "{{REFERRAL_TBC}}": FORMS.referral_tbc(),
+              "{{FORM_TBC}}": FORMS.form_tbc()}
+    for p in pages:
+        for k, v in tokens.items():
+            p["_body"] = p["_body"].replace(k, v)
     by_url = {p["url"]: p for p in pages}
     if len(by_url) != len(pages):
         raise SystemExit("duplicate url in content/")

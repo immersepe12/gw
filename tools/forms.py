@@ -91,3 +91,75 @@ def request_forms(services, status_of):
       </div>
     </section>
 '''
+
+
+TBC = '<span class="tbc">To be confirmed</span>'
+
+
+def _tbc_list(items, cls="tbc-list"):
+    return f'<ul class="{cls}">' + "".join(f"<li><strong>{i}</strong> {TBC}</li>" for i in items) + "</ul>"
+
+
+def form_tbc():
+    """Item 14: what happens after a form is sent. All unconfirmed, so all placeholders."""
+    return f'''
+        <div class="prose mt-8" id="form-handling">
+          <h3>When Online Requests Open</h3>
+          <p>These details will be confirmed before any form starts sending information:</p>
+        </div>
+        {_tbc_list(["Confirmation message you will see", "Response timeframe", "Primary recipient at the clinic", "Backup recipient"])}'''
+
+
+def referral_tbc():
+    """Item 14: referral workflow fields, all to be confirmed."""
+    return _tbc_list(["Referral contact", "Secure transmission method", "Acknowledgment timeframe",
+                      "Follow-up on incomplete referrals"], "tbc-list mt-6")
+
+
+def _price_table(caption, rows):
+    trs = "".join(f'<tr><th scope="row">{r}</th><td>{TBC}</td></tr>' for r in rows)
+    return (f'<div class="table-wrap"><table class="price-table"><caption>{caption}</caption>'
+            f'<thead><tr><th scope="col">Item</th><th scope="col">Amount</th></tr></thead><tbody>{trs}</tbody></table></div>')
+
+
+def pricing_tables(which):
+    """Item 13: tables prepared, every amount To be confirmed. Assessment fees are their own rows."""
+    if which == "hbot":
+        return _price_table("HBOT self-pay pricing (all amounts to be confirmed)",
+                            ["Physician assessment fee", "Single HBOT session", "HBOT session package"])
+    return _price_table("Adult physical therapy self-pay pricing (all amounts to be confirmed)",
+                        ["Initial evaluation (assessment) fee", "Follow-up treatment visit", "Re-evaluation fee"])
+
+
+def circle_form(pillars):
+    """Item 9: Join the GW Wellness Circle. Front end only, like the other forms. No medical history."""
+    boxes = "\n".join(f'                <label class="check"><input type="checkbox" name="pillars" value="{s}"> {n}</label>'
+                      for s, n in pillars)
+    return f'''
+            <form class="gw-form" data-gw-form="circle" onsubmit="return false;" novalidate>
+              <div class="field">
+                <label for="wc-name">Name <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+                <input type="text" id="wc-name" name="name" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="wc-email">Email <span class="opt">(or give a phone number)</span></label>
+                <input type="email" id="wc-email" name="email" autocomplete="email" aria-describedby="wc-either">
+              </div>
+              <div class="field">
+                <label for="wc-phone">Phone <span class="opt">(or give an email)</span></label>
+                <input type="tel" id="wc-phone" name="phone" autocomplete="tel" inputmode="tel" aria-describedby="wc-either">
+              </div>
+              <p class="hint" id="wc-either">We need one way to reach you: an email or a phone number.</p>
+              <div class="field">
+                <label for="wc-zip">ZIP code <span class="opt">(optional)</span></label>
+                <input type="text" id="wc-zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10">
+              </div>
+              <fieldset>
+                <legend>Pillars of interest <span class="opt">(choose any)</span></legend>
+{boxes}
+              </fieldset>
+              <label class="check"><input type="checkbox" name="optin"> <span>Yes, send me updates from the GW Wellness Circle: Live the Nine and Nine Pillars education, community event invitations once events are scheduled, and news when new services open. <span class="opt">(optional)</span></span></label>
+              <p class="hint">Please don't share health information here. <span class="req" aria-hidden="true">*</span> Required</p>
+              <button type="submit" class="btn btn--primary">Join the GW Wellness Circle</button>
+              <div class="form-msg" data-form-msg role="status" aria-live="polite" hidden></div>
+            </form>'''

@@ -48,6 +48,38 @@
     });
   }
 
+  /* ---------------------------------------------- grouped nav: disclosure submenus (keyboard, touch, mobile) */
+  var menuBtns = Array.prototype.slice.call(document.querySelectorAll('.submenu-btn'));
+  function closeMenus(except) {
+    menuBtns.forEach(function (b) {
+      if (b === except) return;
+      b.setAttribute('aria-expanded', 'false');
+      b.parentNode.classList.remove('open');
+    });
+  }
+  menuBtns.forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var li = btn.parentNode, open = btn.getAttribute('aria-expanded') !== 'true';
+      closeMenus(btn);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      li.classList.toggle('open', open);
+      li.classList.toggle('closed', !open);
+    });
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.has-menu')) closeMenus(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var openBtn = menuBtns.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
+    var inMenu = document.activeElement && document.activeElement.closest && document.activeElement.closest('.has-menu');
+    if (openBtn) { closeMenus(); openBtn.parentNode.classList.add('closed'); openBtn.focus(); }
+    else if (inMenu) { inMenu.classList.add('closed'); var b = inMenu.querySelector('.submenu-btn'); if (b) b.focus(); }
+  });
+  document.querySelectorAll('.has-menu').forEach(function (li) {
+    li.addEventListener('mouseleave', function () { li.classList.remove('closed'); });
+    li.addEventListener('focusout', function (e) { if (!li.contains(e.relatedTarget)) li.classList.remove('closed'); });
+  });
+
   /* ---------------------------------------------- header: transparent-over-hero flip
      A sentinel sits at the hero's end; once it passes above the bar, the header
      flips from transparent-on-dark to the cream ledger bar. */
@@ -237,7 +269,7 @@ document.querySelectorAll('form[data-gw-form]').forEach(function (form) {
       if (!bad && el.type === 'email' && el.value && !el.checkValidity()) bad = true;
       if (bad) { el.setAttribute('aria-invalid', 'true'); errors.push(el); }
     });
-    if (form.getAttribute('data-gw-form') === 'opening') {
+    if (form.getAttribute('data-gw-form') === 'opening' || form.getAttribute('data-gw-form') === 'circle') {
       var ph = form.querySelector('[name=phone]'), em = form.querySelector('[name=email]');
       if (!ph.value.trim() && !em.value.trim()) { ph.setAttribute('aria-invalid', 'true'); em.setAttribute('aria-invalid', 'true'); errors.push(ph); }
       else if (em.value.trim() && !em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); errors.push(em); }
