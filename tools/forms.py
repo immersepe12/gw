@@ -6,6 +6,16 @@ us" message. No medical-history field on either form. No response-time promise.
 """
 
 PHONE_LINK = '<a href="tel:+13692220979">(369) 222-0979</a>'
+PHONE_HREF = "tel:+13692220979"
+
+# Pre-launch (Dec 2026): no form sends anywhere yet, so every form is hidden and replaced by a call
+# button. Set True to bring the forms (and the "When Online Requests Open" block) back unchanged.
+FORMS_ENABLED = False
+
+
+def call_btn(label, track=""):
+    t = f' data-track="{track}"' if track else ""
+    return f'<a class="btn btn--primary" href="{PHONE_HREF}"{t}>{label}</a>'
 TIMES = ["Morning", "Afternoon", "No preference"]
 
 
@@ -15,6 +25,8 @@ def _opts(values):
 
 def request_forms(services, status_of):
     """services: [(key, name)] in site order."""
+    if not FORMS_ENABLED:
+        return request_calls(services, status_of)
     available = [n if k != "physical-therapy" else "Adult Physical Therapy" for k, n in services if status_of(k) == "available"]
     planned = [n for k, n in services if status_of(k) != "available"]
     planned_boxes = "\n".join(
@@ -93,7 +105,7 @@ def request_forms(services, status_of):
 '''
 
 
-TBC = '<span class="tbc">To be confirmed</span>'
+TBC = f'<span class="tbc">Call {PHONE_LINK} for details</span>'
 
 
 def _tbc_list(items, cls="tbc-list"):
@@ -102,6 +114,8 @@ def _tbc_list(items, cls="tbc-list"):
 
 def form_tbc():
     """Item 14: what happens after a form is sent. All unconfirmed, so all placeholders."""
+    if not FORMS_ENABLED:
+        return ""
     return f'''
         <div class="prose mt-8" id="form-handling">
           <h3>When Online Requests Open</h3>
@@ -112,6 +126,9 @@ def form_tbc():
 
 def referral_tbc():
     """Item 14: referral workflow fields, all to be confirmed."""
+    if not FORMS_ENABLED:
+        return (f'<p class="mt-6">Call {PHONE_LINK} to start a referral; our team will explain how to send '
+                'records securely.</p>')
     return _tbc_list(["Referral contact", "Secure transmission method", "Acknowledgment timeframe",
                       "Follow-up on incomplete referrals"], "tbc-list mt-6")
 
@@ -125,14 +142,17 @@ def _price_table(caption, rows):
 def pricing_tables(which):
     """Item 13: tables prepared, every amount To be confirmed. Assessment fees are their own rows."""
     if which == "hbot":
-        return _price_table("HBOT self-pay pricing (all amounts to be confirmed)",
+        return _price_table("HBOT self-pay pricing (call for current amounts)",
                             ["Physician assessment fee", "Single HBOT session", "HBOT session package"])
-    return _price_table("Adult physical therapy self-pay pricing (all amounts to be confirmed)",
+    return _price_table("Adult physical therapy self-pay pricing (call for current amounts)",
                         ["Initial evaluation (assessment) fee", "Follow-up treatment visit", "Re-evaluation fee"])
 
 
 def circle_form(pillars):
     """Item 9: Join the GW Wellness Circle. Front end only, like the other forms. No medical history."""
+    if not FORMS_ENABLED:
+        return (f'\n            <p>Call {PHONE_LINK} and ask to join the GW Wellness Circle.</p>\n'
+                f'            <p>{call_btn("Call to Join", "circle_call")}</p>')
     boxes = "\n".join(f'                <label class="check"><input type="checkbox" name="pillars" value="{s}"> {n}</label>'
                       for s, n in pillars)
     return f'''
@@ -163,3 +183,28 @@ def circle_form(pillars):
               <button type="submit" class="btn btn--primary">Join the GW Wellness Circle</button>
               <div class="form-msg" data-form-msg role="status" aria-live="polite" hidden></div>
             </form>'''
+
+
+def request_calls(services, status_of):
+    """Forms hidden: the /request/ page offers the two calls instead."""
+    available = [n if k != "physical-therapy" else "adult physical therapy" for k, n in services if status_of(k) == "available"]
+    planned = [n for k, n in services if status_of(k) != "available"]
+    return f'''
+    <section class="section" aria-label="Call to schedule or join the opening list">
+      <div class="container">
+        <div class="forms-grid">
+          <div id="callback">
+            <h2>Schedule an Appointment</h2>
+            <p>{" and ".join(available).capitalize()} are accepting appointments now. Call our office to schedule; our team will tell you what to bring and what happens first.</p>
+            <p>{call_btn("Call to Schedule", "request_call")}</p>
+          </div>
+          <div id="opening-updates">
+            <h2>Join the Opening List</h2>
+            <p>These services are planned and not yet accepting appointments: {", ".join(planned)}. Call and ask to be added to the opening list, and we will call you when appointments open.</p>
+            <p>{call_btn("Call to Join", "opening_call")}</p>
+          </div>
+        </div>
+        <p class="mt-8">Prefer to talk first? Call {PHONE_LINK}.</p>
+      </div>
+    </section>
+'''

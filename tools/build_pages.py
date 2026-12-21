@@ -204,7 +204,20 @@ CTA = {
            ("Llamar al (369) 222-0979", PHONE_HREF), ("Contacto y cómo llegar", "/contact/")),
     "planned": ("Opening Soon", "Get Notified When It <em class=\"text-gold-gradient\">Opens</em>",
                 "This service is planned and not yet taking appointments. Call the office and ask to be added to the opening list. We will call you back when appointments become available.",
-                ("Receive Opening Updates", "/request/#opening-updates"), ("Services Accepting Appointments", "/services/#available-now")),
+                ("Call to Join the Opening List", PHONE_HREF), ("Services Accepting Appointments", "/services/#available-now")),
+    # Pre-launch closing buttons by page type (Dec 2026): every primary action is a phone call.
+    "assess": ("Your Next Step", "Begin With a <em class=\"text-gold-gradient\">Physician</em> Assessment",
+               "Every course starts with an honest conversation and a physician assessment. No pressure, no obligation.",
+               ("Call to Schedule a Physician Assessment", PHONE_HREF), ("What to Expect", "/what-to-expect/")),
+    "circle": ("Stay Connected", "Join the GW <em class=\"text-gold-gradient\">Wellness Circle</em>",
+               "A voluntary community list for Live the Nine education, community events and news when new services open. Call our office and ask to join.",
+               ("Call to Join the GW Wellness Circle", PHONE_HREF), ("Our 9 Pillars", "/nine-pillars/")),
+    "visit": ("Visit Us", "Call or Visit Us in <em class=\"text-gold-gradient\">Downtown Modesto</em>",
+              "We are at 1801 H Street, Suite C-1, Modesto, CA 95354. Call our office to ask a question or schedule a visit.",
+              (f"Call {PHONE}", PHONE_HREF), ("Get Directions", MAPS_HREF)),
+    "pricing": ("Costs, Up Front", "Ask Us About <em class=\"text-gold-gradient\">Pricing</em>",
+                "Call our office for current pricing and payment details. We review expected costs with you before any treatment starts.",
+                ("Call for Pricing Details", PHONE_HREF), ("All Services", "/services/")),
     "service": ("Your Next Step", "Call to <em class=\"text-gold-gradient\">Schedule</em>",
                 "Call our office to ask a question or schedule a visit. Our team will tell you what to bring and what happens first.",
                 ("Call to Schedule", PHONE_HREF), ("All Services", "/services/")),
@@ -313,7 +326,7 @@ def nav(current):
         else:
             items.append(f'          <li><a href="{u}"{cur if u == current else ""}>{label}</a></li>')
     cta = (f'<a class="btn btn--primary" href="{PHONE_HREF}">Call {PHONE}</a>\n'
-           f'          <a class="btn btn--secondary-on-dark" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>')
+           f'          <a class="btn btn--secondary-on-dark" href="{PHONE_HREF}" data-track="appointment_cta">Call to Schedule</a>')
     body = "\n".join(items)
     return (f'<nav id="site-nav" class="site-nav" aria-label="Main">\n        <ul>\n{body}\n        </ul>\n'
             f'        <div class="nav-cta">\n          {cta}\n          <p class="nav-phones">Scheduling: <a href="{PHONE_HREF}">{PHONE}</a></p>\n        </div>\n      </nav>')
@@ -339,7 +352,7 @@ def site_header(url):
       </a>
       {nav(url)}
       <div class="header-ctas">
-        <a class="btn btn--secondary-on-dark btn--sm header-req" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>
+        <a class="btn btn--secondary-on-dark btn--sm header-req" href="{PHONE_HREF}" data-track="appointment_cta">Call to Schedule</a>
         <a class="btn btn--primary btn--sm header-cta" href="{PHONE_HREF}">{CALL_SVG}Call {PHONE}</a>
       </div>
       <a class="btn btn--primary btn--sm header-call" href="{PHONE_HREF}" aria-label="Call our office, {PHONE}">{CALL_SVG}Call</a>
@@ -406,7 +419,7 @@ def footer():
     </div>
     <nav class="mobile-actions" aria-label="Quick actions">
       <a class="mobile-actions__call" href="{PHONE_HREF}" data-track="call">{CALL_SVG}Call</a>
-      <a class="mobile-actions__req" href="/request/#callback" data-track="appointment_cta">Request an Appointment</a>
+      <a class="mobile-actions__req" href="{PHONE_HREF}" data-track="appointment_cta">Call to Schedule</a>
     </nav>
   </footer>'''
 
@@ -713,15 +726,36 @@ def status_notice(meta):
     if not hub or status_of(hub[1]) == "available":
         return ""
     return (f'        <p class="status-notice" role="note"><strong>{hub[2]} is a planned service and is not yet '
-            f'accepting appointments.</strong> <a href="/request/#opening-updates">Receive opening updates</a> or call <a href="{PHONE_HREF}">{PHONE}</a>. '
+            f'accepting appointments.</strong> <a href="{PHONE_HREF}">Call {PHONE} to join the opening list</a>. '
             f'<a href="/services/#available-now">See services accepting appointments now</a>.</p>\n')
 
 
+CIRCLE_URLS = ("/nine-pillars/", "/live-the-nine/", "/wellness-circle/", "/wellness-education/")
+PRICING_URLS = ("/insurance-and-payment/", "/self-pay-pricing/", "/physical-therapy/cost/")
+
+
+def cta_key(meta):
+    """Closing button by page type (pre-launch round, Dec 2026)."""
+    url, cta, typ = meta["url"], meta.get("cta", "default"), meta.get("type")
+    if meta.get("lang") == "es" or cta in ("es", "emergency", "physicians"):
+        return cta
+    if url.startswith(CIRCLE_URLS):
+        return "circle"
+    if typ == "location" or url.startswith("/service-area/") or url in ("/about/", "/contact/"):
+        return "visit"
+    if typ == "money" or url in PRICING_URLS:
+        return "pricing"
+    hub = service_hub(url)
+    if hub:
+        return "service" if status_of(hub[1]) == "available" else "planned"
+    if typ == "service" or url in ("/services/", "/request/"):
+        return "service"
+    return "assess"
+
+
 def cta_band(meta):
-    hub = service_hub(meta["url"])
-    if hub and status_of(hub[1]) != "available" and meta.get("cta") in (None, "default", "service"):
-        meta = {**meta, "cta": "planned"}
-    kicker, heading, lead, (p_label, p_href), (s_label, s_href) = CTA[meta.get("cta", "default")]
+    meta = {**meta, "cta": cta_key(meta)}
+    kicker, heading, lead, (p_label, p_href), (s_label, s_href) = CTA[meta["cta"]]
     return f'''
     <section class="cta-band" data-breathe>
       {RINGS}

@@ -83,7 +83,7 @@ PILLARS = [
     ("financial", "Financial Wellness", "Understanding healthcare expenses and making informed financial decisions",
      "Understand costs before care",
      [],
-     [("Self-pay packages", "Pricing coming soon"), ("Insurance participation", "Planned"),
+     [("Self-pay packages", "Call for details"), ("Insurance participation", "Planned"),
       ("Membership options", "Membership Program in Development")],
      [("Transparent self-pay pricing", "/self-pay-pricing/", "Guide"), ("Cost estimates", "/cost/", "Guide"),
       ("Insurance questions", "/insurance-and-payment/", "Guide")],
@@ -120,8 +120,8 @@ def _service_items(p, names, status_of, track=True):
     return "\n".join("              " + x for x in out)
 
 
-AVAILABLE_CTA = {"physical-therapy": ("Adult Physical Therapy", "Request an Evaluation"),
-                 "hbot": ("Hyperbaric Oxygen Therapy", "Request a Physician Assessment")}
+AVAILABLE_CTA = {"physical-therapy": ("Adult Physical Therapy", "Call to Schedule"),
+                 "hbot": ("Hyperbaric Oxygen Therapy", "Call to Schedule")}
 FINDER_NOTE = ("This tool is for education only. It does not diagnose a condition or recommend a treatment. "
                "A licensed clinician decides whether a treatment is appropriate for you. Your choices stay on this page; nothing is saved or sent.")
 
@@ -137,8 +137,8 @@ def finder_html(names, status_of, kicker="Start With You"):
         planned = [k for k in services if status_of(k) != "available"]
         av_li = []
         for k in avail:
-            label, cta = AVAILABLE_CTA.get(k, (names[k], "Request an Appointment"))
-            av_li.append(f'<li><a href="{SERVICE_URL[k]}">{label}</a> — <a href="/request/#callback" data-track="finder_request" data-pillar="{slug}">{cta}</a></li>')
+            label, cta = AVAILABLE_CTA.get(k, (names[k], "Call to Schedule"))
+            av_li.append(f'<li><a href="{SERVICE_URL[k]}">{label}</a> — <a href="tel:+13692220979" data-track="finder_request" data-pillar="{slug}">{cta}</a></li>')
         if not av_li:
             av_li.append("<li>None of the services for this goal are accepting appointments yet.</li>")
         pl_li = [f'<li><a href="{SERVICE_URL[k]}">{names[k]}</a></li>' for k in planned]
@@ -153,8 +153,8 @@ def finder_html(names, status_of, kicker="Start With You"):
           <p class="gr-label">Explore our available services.</p>
           <ul>{"".join(av_li)}</ul>{res_block}{pl_block}
           <div class="gr-actions">
-            <a class="btn btn--primary btn--sm" href="/request/#callback" data-track="finder_callback" data-pillar="{slug}">Request a Callback</a>
-            <a class="btn btn--secondary btn--sm" href="/request/#opening-updates" data-track="finder_opening" data-pillar="{slug}">Receive Opening Updates</a>
+            <a class="btn btn--primary btn--sm" href="tel:+13692220979" data-track="finder_callback" data-pillar="{slug}">Call to Schedule</a>
+            <a class="btn btn--secondary btn--sm" href="tel:+13692220979" data-track="finder_opening" data-pillar="{slug}">Call to Join the Opening List</a>
           </div>
         </article>''')
     return f'''
@@ -367,8 +367,14 @@ def tbc(text="To be confirmed"):
     return f'<span class="tbc">{text}</span>'
 
 
+# Pre-launch (Dec 2026): photo, video, caption and transcript placeholders are hidden. Set True to show them.
+SHOW_PLACEHOLDERS = False
+
+
 def photo_slot(label, who):
     """Placeholder for an approved photo. Nothing is shown until the clinic supplies an authorized image."""
+    if not SHOW_PLACEHOLDERS:
+        return ""
     return (f'<div class="photo-slot" role="img" aria-label="Photo placeholder: {label} of {who}, coming soon">'
             f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" '
             f'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
@@ -377,6 +383,8 @@ def photo_slot(label, who):
 
 def video_slot(slug, title, presenter):
     """A planned video: frame, caption line and transcript, all placeholders until the video is approved."""
+    if not SHOW_PLACEHOLDERS:
+        return ""
     return f'''<figure class="video-slot" id="video-{slug}" aria-labelledby="video-{slug}-t">
             <div class="video-frame" role="img" aria-label="Video placeholder: {title}, coming soon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>
