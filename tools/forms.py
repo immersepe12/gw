@@ -117,11 +117,13 @@ def form_tbc():
     if not FORMS_ENABLED:
         return ""
     return f'''
+    <section class="section section--card-bg"><div class="container">
         <div class="prose mt-8" id="form-handling">
           <h3>When Online Requests Open</h3>
           <p>These details will be confirmed before any form starts sending information:</p>
         </div>
-        {_tbc_list(["Confirmation message you will see", "Response timeframe", "Primary recipient at the clinic", "Backup recipient"])}'''
+        {_tbc_list(["Confirmation message you will see", "Response timeframe", "Primary recipient at the clinic", "Backup recipient"])}
+      </div></section>'''
 
 
 def referral_tbc():

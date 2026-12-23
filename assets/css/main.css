@@ -2250,3 +2250,8 @@ h3 .status-tag { vertical-align: middle; margin-left: .4em; font-family: var(--f
 .hero-ledger { flex-wrap: wrap; }
 .hero-purpose { flex-basis: 100%; margin: var(--space-3) 0 0; font-size: 1rem; }
 .site-nav .drop { align-items: stretch; }
+/* Homepage team: a card with a bio takes the full row so short cards don't stretch beside it */
+.team-grid--home > li:has(.team-role + p) { grid-column: 1 / -1; }
+.team-grid--home > li:has(.team-role + p) .team-card > p:not(.team-role) { max-width: 70ch; }
+/* About bio card with no photo: single column */
+.team-card--bio:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
